@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import AppLayout from "./appLayout";
+import AppLayout from "./AppLayout";
 
 // BASIC RENDERS FOR THE APP
 export const HomePage = () => (

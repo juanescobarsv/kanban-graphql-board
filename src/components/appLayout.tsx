@@ -1,12 +1,12 @@
 import React, { useState, Suspense } from "react";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
-import Icons from "./UI-elements/Icons";
-import { SwitchButton, AddButton } from "./UI-elements/Buttons";
-import TaskFormModal from "./TaskFormModal";
-import type { Task, FilterTaskInput } from "../graphQL/generated/graphql";
+import Icons from "./ui-elements/Icon";
+import { SwitchButton, AddButton } from "./ui-elements/Button";
+import TaskFormModal from "./modals-popovers/NewTask";
+import type { Task, FilterTaskInput } from "../graphql/generated/graphql";
 const LazyDashboard = React.lazy(() => import("./Dashboard"));
-import FilterPanel from "./UI-elements/FilterPanel";
+import FilterPanel from "./modals-popovers/FilterPanel";
 
 const AppLayout = () => {
 	const [isTaskFormModalOpen, setIsTaskFormModalOpen] = useState(false);

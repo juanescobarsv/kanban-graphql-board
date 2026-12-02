@@ -121,6 +121,11 @@ export default [
       "max-len": "off",
     },
   },
+  // Node scripts (demo capture).
+  {
+    files: ["scripts/**/*.mjs"],
+    languageOptions: { globals: { ...globals.node } },
+  },
   // 5. Prettier config should be the last extension to disable formatting rules
   eslintConfigPrettier,
 ];

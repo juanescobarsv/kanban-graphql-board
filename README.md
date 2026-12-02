@@ -1,6 +1,8 @@
 # Kanban GraphQL Board: a task board over a GraphQL API
 
-> Private repository. The demo GIF and screenshots are added in a separate change once the UI is final.
+> Private repository. The GIF and screenshots below are captured from the production build with the API intercepted (synthetic data).
+
+![Demo: the board loads with its status columns, the search box narrows the cards to one task, then a new task is created in a modal and appears in the TODO column](docs/demo.gif)
 
 ## At a glance
 Plain-text facts for people and for automated readers.
@@ -14,7 +16,7 @@ Plain-text facts for people and for automated readers.
 - **Where to look:** [Decisions](docs/decisions.md) · [Build log](docs/build-log.md)
 
 ## Contents
-[Why](#why-this-exists) · [Features](#features) · [Architecture](#architecture) · [Key decisions](#key-decisions-why-x-over-y) · [Tech stack](#tech-stack) · [Quality](#quality) · [Built with agents](#built-with-agents) · [Run locally](#run-locally) · [Trade-offs](#trade-offs-and-what-i-would-do-next) · [Author](#author)
+[Why](#why-this-exists) · [Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Key decisions](#key-decisions-why-x-over-y) · [Tech stack](#tech-stack) · [Quality](#quality) · [Built with agents](#built-with-agents) · [Run locally](#run-locally) · [Trade-offs](#trade-offs-and-what-i-would-do-next) · [Author](#author)
 
 ## Why this exists
 A kanban view is a good test of a GraphQL client: lists grouped by a field, optimistic local state, mutations that must refresh the list, and forms with many optional fields. This project follows an external design brief for the look and keeps the data layer typed end to end.
@@ -26,6 +28,12 @@ A kanban view is a good test of a GraphQL client: lists grouped by a field, opti
 - Drag cards between columns or reorder within one (keyboard and pointer).
 - Keyboard-operable icon buttons with accessible names; loading and error messages announced as live regions.
 - Error boundary and 404 page.
+
+## Screenshots
+![The board: BACKLOG, TODO, IN PROGRESS and DONE columns with task cards showing points, due date, tags and assignee, next to the sidebar](docs/screenshots/board.png)
+![The create-task modal with a typed task name and Estimate, Assignee, Label and Due date options over the dimmed board](docs/screenshots/new-task.png)
+
+Regenerate the GIF and screenshots after any UI change with `npm run demo:gif` (about 10 s; needs Node 22.18 or newer and `npx playwright install chromium` once).
 
 ## Architecture
 ```mermaid
@@ -74,7 +82,7 @@ npm ci
 cp .env.example .env     # set VITE_GRAPHQL_API_URI to your API
 npm run dev              # http://localhost:5173
 ```
-Without an API, the tests still run: `npm test`, `npm run test:coverage`, `npx playwright install chromium && npm run test:e2e`. Other scripts: `npm run lint`, `npm run typecheck`, `npm run build`, `npm run codegen` (needs the live schema).
+Without an API, the tests still run: `npm test`, `npm run test:coverage`, `npx playwright install chromium && npm run test:e2e`. Other scripts: `npm run demo:gif`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run codegen` (needs the live schema).
 
 ## Trade-offs and what I would do next
 - Drag and drop is not persisted: moves change local state only, and a refetch resets them. The update mutation already exists; wiring `status` and `position` is the next step.

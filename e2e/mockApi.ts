@@ -98,7 +98,7 @@ export async function mockApi(page: Page) {
 		"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
 		"base64",
 	);
-	await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => {
+	await page.route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, (route) => {
 		const url = route.request().url();
 		if (url.endsWith("/graphql")) return route.fallback();
 		if (/robohash|placehold/.test(url))

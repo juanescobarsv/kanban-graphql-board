@@ -1,7 +1,7 @@
 overwrite: true
 # Always overwrite the generated files
-schema: "https://api.example.invalid/graphql"
-# Your GraphQL API endpoint
+schema: "${VITE_GRAPHQL_API_URI}"
+# Your GraphQL API endpoint: export VITE_GRAPHQL_API_URI before running codegen (see .env.example)
 
 documents: "src/graphql/*.ts"
 

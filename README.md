@@ -22,6 +22,10 @@ Plain-text facts for people and for automated readers.
 ## Why this exists
 A kanban view is a good test of a GraphQL client: lists grouped by a field, optimistic local state, mutations that must refresh the list, and forms with many optional fields. This project follows an external design brief for the look and keeps the data layer typed end to end.
 
+## Origin
+
+I built this by hand as a coding challenge, against the challenge's own GraphQL API. Claude Code later polished it: tests, accessibility and type fixes, documentation and the demo capture (see [Built with agents](#built-with-agents)). The original commit history is kept, so the by-hand version is visible in the log. The challenge API is not part of this repository: point the app at your own GraphQL endpoint with `VITE_GRAPHQL_API_URI` (see `.env.example`).
+
 ## Features
 - Tasks grouped into BACKLOG, TODO, IN PROGRESS, DONE and CANCELLED columns with counts.
 - Search by name from the top bar; filter panel with owner, status, tags, points and due date.

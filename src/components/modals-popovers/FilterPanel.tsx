@@ -106,7 +106,7 @@ const FilterPanel = ({ isOpen, onClose, onApplyFilters, currentFilters }: Filter
 						<label htmlFor='due-date-filter'>Due Date:</label>
 						<Popover.Root>
 							<Popover.Trigger asChild>
-								<button className='date-filter-trigger'>
+								<button id='due-date-filter' className='date-filter-trigger'>
 									<Icons name='calendar' />
 									{dueDate ? dueDate.toLocaleDateString() : "Select Due Date"}
 								</button>
@@ -154,8 +154,8 @@ const FilterPanel = ({ isOpen, onClose, onApplyFilters, currentFilters }: Filter
 						</select>
 					</div>
 					<div className='filter-section'>
-						<label>Tags:</label>
-						<div className='tags-checkbox-group'>
+						<label id='tags-filter-label'>Tags:</label>
+						<div className='tags-checkbox-group' role='group' aria-labelledby='tags-filter-label'>
 							{ALL_TAG_OPTIONS.map((tag) => (
 								<div key={tag} className='tag-checkbox-item'>
 									<input

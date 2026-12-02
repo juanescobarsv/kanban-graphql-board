@@ -1,4 +1,5 @@
 import MenuIcon from "./SidebarMenuIcon";
+import { onActivateKey } from "../../utils/a11y";
 
 interface SidebarItemProps {
 	iconName: string;
@@ -12,7 +13,13 @@ const SidebarItem = ({ iconName, isSelected = false, label, onClick }: SidebarIt
 	const iconFillColor = isSelected ? "var(--color-primary-4)" : "var(--color-neutral-2)";
 
 	return (
-		<div className={itemClasses} onClick={onClick} role='button' tabIndex={0}>
+		<div
+			className={itemClasses}
+			onClick={onClick}
+			onKeyDown={onActivateKey(onClick)}
+			role='button'
+			tabIndex={0}
+		>
 			<div className='sidebar-item__icon'>
 				<MenuIcon iconName={iconName} fill={iconFillColor} />
 			</div>

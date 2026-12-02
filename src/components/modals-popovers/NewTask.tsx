@@ -89,7 +89,7 @@ const TaskFormModal = ({ isOpen, onClose, taskToEdit }: TaskModalProps) => {
 		setSelectedTags(updatedTags);
 	};
 
-	const isLoading = creatingTask ?? updatingTask;
+	const isLoading = creatingTask || updatingTask;
 	const currentError = createTaskError ?? updateTaskError;
 
 	// Functions for Submit and Clear
@@ -260,8 +260,16 @@ const TaskFormModal = ({ isOpen, onClose, taskToEdit }: TaskModalProps) => {
 							</div>
 						)}
 
-						{isLoading && <span className='loading-message'>{submitButtonText} task...</span>}
-						{currentError && <span className='error-message'>Error: {currentError.message}</span>}
+						{isLoading && (
+							<span className='loading-message' role='status'>
+								{submitButtonText} task...
+							</span>
+						)}
+						{currentError && (
+							<span className='error-message' role='alert'>
+								Error: {currentError.message}
+							</span>
+						)}
 						<button
 							className='action-button action-button--cancel'
 							onClick={() => {

@@ -22,7 +22,7 @@ test("browse, search, create and delete a task without touching the network", as
 	await expect(page.getByText("Set up CI pipeline")).toBeVisible();
 
 	// Create a task through the modal
-	await page.locator(".add-button").click();
+	await page.getByRole("button", { name: "Add task" }).click();
 	const dialog = page.getByRole("dialog");
 	await expect(dialog.getByRole("button", { name: "Create" })).toBeDisabled();
 	await dialog.getByPlaceholder("Task name").fill("Write the e2e test");

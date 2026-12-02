@@ -122,6 +122,7 @@ describe("TaskFormModal", () => {
 							},
 						},
 					},
+					delay: 50,
 					result: { data: { updateTask: { ...existing, name: "Old name!" } } },
 				},
 			],
@@ -133,6 +134,8 @@ describe("TaskFormModal", () => {
 		expect(screen.getByText("User 1")).toBeInTheDocument();
 		await userEvent.type(input, "!");
 		await userEvent.click(screen.getByRole("button", { name: "Update" }));
+		expect(await screen.findByRole("status")).toHaveTextContent("Update task...");
+		expect(screen.getByRole("button", { name: "Update" })).toBeDisabled();
 		await waitFor(() => expect(onClose).toHaveBeenCalled());
 		expect(toast.success).toHaveBeenCalledWith("Task Old name! updated successfully!");
 	});

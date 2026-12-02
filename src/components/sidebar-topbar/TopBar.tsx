@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import MenuIcon from "./SidebarMenuIcon";
 import Avatar from "../ui-elements/Avatar";
 import UserProfilePopover from "./UserProfile";
+import { onActivateKey } from "../../utils/a11y";
 
 interface TopBarProps {
 	onSearchChange: (searchTerm: string) => void;
@@ -52,6 +53,7 @@ const TopBar = ({ onSearchChange }: TopBarProps) => {
 				</div>
 				<input
 					type='text'
+					aria-label='Search tasks'
 					placeholder='Search'
 					value={searchTerm}
 					onChange={handleSearchChange}
@@ -64,17 +66,21 @@ const TopBar = ({ onSearchChange }: TopBarProps) => {
 						<div
 							className='clear-search-icon-wrapper'
 							onClick={handleClearSearch}
+							onKeyDown={onActivateKey(handleClearSearch)}
 							role='button'
 							tabIndex={0}
+							aria-label='Clear search'
 						>
 							<MenuIcon iconName='close' />
 						</div>
 					)}
 					<div
 						onClick={handleNotificationClick}
+						onKeyDown={onActivateKey(handleNotificationClick)}
 						className='notification-icon'
 						role='button'
 						tabIndex={0}
+						aria-label='Notifications'
 					>
 						<MenuIcon iconName='notification' />
 					</div>

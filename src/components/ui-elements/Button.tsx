@@ -1,5 +1,6 @@
 import React from "react";
 import Icons from "./Icon";
+import { onActivateKey } from "../../utils/a11y";
 import { useState } from "react";
 
 // GENERAL BUTTON
@@ -41,12 +42,19 @@ export const Button = ({
 // Used by SwitchButton and AddButton
 interface IconButtonProps {
 	iconName: string;
+	label: string;
 	onClick?: () => void;
 	isSelected?: boolean;
 	className?: string;
 }
 
-const IconButton = ({ iconName, onClick, isSelected = false, className }: IconButtonProps) => {
+const IconButton = ({
+	iconName,
+	label,
+	onClick,
+	isSelected = false,
+	className,
+}: IconButtonProps) => {
 	const classes = ["icon-button"];
 	if (isSelected) {
 		classes.push("icon-button--selected");
@@ -56,7 +64,15 @@ const IconButton = ({ iconName, onClick, isSelected = false, className }: IconBu
 	}
 
 	return (
-		<div className={classes.join(" ")} onClick={onClick} role='button' tabIndex={0}>
+		<div
+			className={classes.join(" ")}
+			onClick={onClick}
+			onKeyDown={onActivateKey(onClick)}
+			role='button'
+			tabIndex={0}
+			aria-label={label}
+			aria-pressed={isSelected}
+		>
 			<Icons name={iconName} />
 		</div>
 	);
@@ -80,11 +96,13 @@ export const SwitchButton = ({ onSelect, initialSelected = "function" }: SwitchB
 		<div className='switch-button-group'>
 			<IconButton
 				iconName='menu'
+				label='Menu view'
 				isSelected={selectedIcon === "menu"}
 				onClick={() => handleSelect("menu")}
 			/>
 			<IconButton
 				iconName='function'
+				label='Function view'
 				isSelected={selectedIcon === "function"}
 				onClick={() => handleSelect("function")}
 			/>
@@ -105,7 +123,14 @@ export const AddButton = ({ onClick, className }: AddButtonProps) => {
 	}
 
 	return (
-		<div className={classes.join(" ")} onClick={onClick} role='button' tabIndex={0}>
+		<div
+			className={classes.join(" ")}
+			onClick={onClick}
+			onKeyDown={onActivateKey(onClick)}
+			role='button'
+			tabIndex={0}
+			aria-label='Add task'
+		>
 			<Icons name='add' />
 		</div>
 	);

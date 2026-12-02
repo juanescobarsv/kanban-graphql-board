@@ -180,13 +180,19 @@ const Dashboard = ({ onEditTask, filterInput = {} }: DashboardProps) => {
 
 	// Handle loading and error states for the main query
 	if (loading) {
-		return <div className='dashboard loading-message'>Loading tasks from API...</div>;
+		return (
+			<div className='dashboard loading-message' role='status'>
+				Loading tasks from API...
+			</div>
+		);
 	}
 
 	if (error) {
 		// Explicitly cast error to Error to ensure 'message' property exists for TypeScript
 		return (
-			<div className='dashboard error-message'>Error loading tasks: {(error as Error).message}</div>
+			<div className='dashboard error-message' role='alert'>
+				Error loading tasks: {(error as Error).message}
+			</div>
 		);
 	}
 

@@ -12,7 +12,6 @@ const AppLayout = () => {
 	const [isTaskFormModalOpen, setIsTaskFormModalOpen] = useState(false);
 	const [taskBeingEdited, setTaskBeingEdited] = useState<Task | null>(null);
 
-	const [, setSearchTerm] = useState<string>("");
 	const [currentFilters, setCurrentFilters] = useState<FilterTaskInput>({});
 	const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
@@ -26,7 +25,6 @@ const AppLayout = () => {
 	};
 
 	const handleSearchChange = (term: string) => {
-		setSearchTerm(term);
 		setCurrentFilters((prevFilters) => ({
 			...prevFilters,
 			name: term ? term.toLowerCase() : undefined,
@@ -35,7 +33,6 @@ const AppLayout = () => {
 
 	const handleApplyFilters = (filters: FilterTaskInput) => {
 		setCurrentFilters(filters);
-		setSearchTerm(filters.name ?? "");
 		console.warn("Applied Filters:", filters);
 	};
 

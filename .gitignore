@@ -66,3 +66,6 @@ coverage/
 .prettiercache
 test-results/
 playwright-report/
+
+# Claude Code local state
+.claude/

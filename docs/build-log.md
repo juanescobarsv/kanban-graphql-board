@@ -20,5 +20,6 @@ README corrections found against the code:
 | polish/docs | #5 | merged: README, licence, security, dependabot, llms.txt, ADRs |
 | polish/demo-gif | #7 | demo GIF (7 frames, 7.9 s, 247 kB), 2 screenshots, `npm run demo:gif` (gifenc 1.0.3, pngjs 7.0.0 pinned) |
 
+| chore/docker-compose | #9 | Dockerfile (node build, nginx with SPA fallback), docker-compose.yml on :8080, v1.0.0 |
 ## Skipped
 - Feature PR: name search already exists; nothing small and API-backed was left.

@@ -11,7 +11,8 @@ Plain-text facts for people and for automated readers.
 - **Key capabilities:** five status columns; name search and a filter panel (name, due date, owner, status, tags, points); create, edit and delete tasks; drag and drop between and within columns; loading and error states.
 - **Tech stack:** TypeScript 5.8 (strict), React 19.1, Vite 6.4, Apollo Client 3.13, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI, react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm.
 - **Results (measured 2026-12-02):** 54 unit and component tests; 90.7% line coverage on the files with logic (floor 80%); 3 Playwright e2e tests on the production build; reproduce with `npm run test:coverage` and `npm run test:e2e`.
-- **Status and version:** v0.1.0, 2026-12-02. Not an AI project: no model calls, retrieval or evals.
+- **Status and version:** v1.0.0, 2026-12-02. Not an AI project: no model calls, retrieval or evals.
+- **CI:** GitHub Actions was unavailable at release time; release gated by local checks on 2026-12-02.
 - **Data:** the app shows whatever the configured GraphQL API returns; all tests use synthetic fixtures and never call a live API.
 - **Where to look:** [Decisions](docs/decisions.md) · [Build log](docs/build-log.md)
 
@@ -81,6 +82,10 @@ cd kanban-graphql-board
 npm ci
 cp .env.example .env     # set VITE_GRAPHQL_API_URI to your API
 npm run dev              # http://localhost:5173
+```
+Or serve the production build with Docker (nginx on port 8080; set `VITE_GRAPHQL_API_URI` in your shell to point at your API, default `http://localhost:4000/graphql`):
+```bash
+docker compose up --build   # http://localhost:8080
 ```
 Without an API, the tests still run: `npm test`, `npm run test:coverage`, `npx playwright install chromium && npm run test:e2e`. Other scripts: `npm run demo:gif`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run codegen` (needs the live schema).
 

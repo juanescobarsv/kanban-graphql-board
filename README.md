@@ -1,6 +1,6 @@
 # Kanban GraphQL Board: a task board over a GraphQL API
 
-> Private repository. The GIF and screenshots below are captured from the production build with the API intercepted (synthetic data).
+> The GIF and screenshots below are captured from the production build with the API intercepted (synthetic data).
 
 ![Demo: the board loads with its status columns, the search box narrows the cards to one task, then a new task is created in a modal and appears in the TODO column](docs/demo.gif)
 

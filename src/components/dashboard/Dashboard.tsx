@@ -3,7 +3,12 @@ import CardsColumn from "./CardsColumn";
 import type { CardProps } from "./Cards";
 import { useTasksQuery } from "../../graphql/generated/graphql";
 import type { Task, TasksQuery, FilterTaskInput, Status } from "../../graphql/generated/graphql";
-import { convertPointEstimateToNumber, getTagColors } from "../modals-popovers/NewTask"; // Corrected path to modals-popovers
+import {
+	convertPointEstimateToNumber,
+	getTagColors,
+	formatDueDateForCard,
+	moveTask,
+} from "../../utils/taskHelpers";
 
 import {
 	DndContext,
@@ -14,32 +19,7 @@ import {
 	useSensors,
 	type DragEndEvent,
 } from "@dnd-kit/core";
-import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-
-// Helper function to format dueDate for the card's timeTagText
-const formatDueDateForCard = (dueDate: Date | null | undefined): string => {
-	if (!dueDate) return "N/A";
-
-	const today = new Date();
-	today.setHours(0, 0, 0, 0); // Normalize to start of day
-	const yesterday = new Date(today);
-	yesterday.setDate(today.getDate() - 1);
-
-	const taskDate = new Date(dueDate);
-	taskDate.setHours(0, 0, 0, 0); // Normalize to start of day
-
-	if (taskDate.getTime() === today.getTime()) {
-		return "TODAY";
-	} else if (taskDate.getTime() === yesterday.getTime()) {
-		return "YESTERDAY";
-	} else {
-		// Format as "DD MONTH,YYYY" format
-		const day = taskDate.getDate();
-		const month = taskDate.toLocaleString("en-US", { month: "long" }).toUpperCase();
-		const year = taskDate.getFullYear();
-		return `${day} ${month}, ${year}`;
-	}
-};
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 
 interface DashboardProps {
 	onEditTask: (task: Task) => void;
@@ -92,7 +72,7 @@ const Dashboard = ({ onEditTask, filterInput = {} }: DashboardProps) => {
 
 	// Set up Dnd-Kit sensors for pointer and keyboard interactions
 	const sensors = useSensors(
-		useSensor(PointerSensor),
+		useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
 		useSensor(KeyboardSensor, {
 			coordinateGetter: sortableKeyboardCoordinates,
 		}),
@@ -147,51 +127,11 @@ const Dashboard = ({ onEditTask, filterInput = {} }: DashboardProps) => {
 				return;
 			}
 
-			// Scenario 1: Dragging to a new column (status change)
-			if (activeColumnId !== targetColumnId) {
-				setTasks((prevTasks: Task[]) => {
-					// Update the status of the dragged task in the local state
-					const newTasks = prevTasks.map((task: Task) =>
-						task.id === activeId ? { ...task, status: targetColumnId } : task,
-					);
-					return newTasks;
-				});
-				console.warn(`Task ${draggedTask.name} moved from ${activeColumnId} to ${targetColumnId}`);
-				// TODO: Implement API mutation for status change here
-			}
-			// Scenario 2: Dragging within the same column (reordering)
-			else {
-				// `activeColumnId === targetColumnId` implicitly
-				// Filter tasks to get only those in the affected column
-				const currentTasksInColumn: Task[] = tasks.filter(
-					(task: Task) => task.status === activeColumnId,
-				);
-
-				// Find the old and new indices of the dragged item within that specific column's list
-				const oldIndex: number = currentTasksInColumn.findIndex(
-					(task: Task) => task.id === activeId,
-				);
-				const newIndex: number = currentTasksInColumn.findIndex((task: Task) => task.id === overId);
-
-				// If both indices are valid and different, perform reordering
-				if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-					// Use arrayMove from dnd-kit/sortable to reorder the tasks in the column
-					const reorderedColumnTasks: Task[] = arrayMove(currentTasksInColumn, oldIndex, newIndex);
-
-					// Update the main tasks state with the reordered column's tasks
-					setTasks((prevTasks: Task[]) => {
-						// First, filter out the old tasks from the active column
-						const tasksOutsideColumn: Task[] = prevTasks.filter(
-							(task: Task) => task.status !== activeColumnId,
-						);
-						// Combine them with the newly reordered tasks for that column
-						return [...tasksOutsideColumn, ...reorderedColumnTasks];
-					});
-					console.warn(
-						`Task ${draggedTask.name} reordered within ${activeColumnId} from index ${oldIndex} to ${newIndex}`,
-					);
-					// TODO: Implement API mutation for reordering here (requires a 'position' field in backend)
-				}
+			const moved = moveTask(tasks, activeId, overId, activeColumnId, targetColumnId);
+			if (moved) {
+				setTasks(moved);
+				console.warn(`Task ${draggedTask.name} moved to ${targetColumnId}`);
+				// TODO: persist status/position changes with the update mutation
 			}
 		},
 		[tasks], // Dependency array for useCallback: tasks state is needed for correct array manipulation

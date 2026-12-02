@@ -1,0 +1,97 @@
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MockedProvider, type MockedResponse } from "@apollo/client/testing";
+import Dashboard from "./Dashboard";
+import { TasksDocument, type FilterTaskInput } from "../../graphql/generated/graphql";
+import { task } from "../../test/fixtures";
+
+const tasksMock = (
+	tasks: Array<ReturnType<typeof task>>,
+	input: FilterTaskInput = {},
+): MockedResponse => ({
+	request: { query: TasksDocument, variables: { input } },
+	result: { data: { tasks } },
+});
+
+const renderDashboard = (
+	mocks: MockedResponse[],
+	props: Partial<Parameters<typeof Dashboard>[0]> = {},
+) =>
+	render(
+		<MockedProvider mocks={mocks}>
+			<Dashboard onEditTask={vi.fn()} {...props} />
+		</MockedProvider>,
+	);
+
+describe("Dashboard", () => {
+	it("shows a loading state, then tasks grouped into their status columns", async () => {
+		renderDashboard([
+			tasksMock([
+				task(1, { name: "Write docs", status: "TODO" }),
+				task(2, { name: "Ship it", status: "DONE" }),
+				task(3, { name: "Plan sprint", status: "TODO" }),
+			]),
+		]);
+		expect(screen.getByText(/Loading tasks/)).toBeInTheDocument();
+
+		expect(await screen.findByText("Write docs")).toBeInTheDocument();
+		const todo = screen
+			.getByRole("heading", { name: "TODO (02)" })
+			.closest<HTMLElement>(".cards-column")!;
+		expect(within(todo).getByText("Write docs")).toBeInTheDocument();
+		expect(within(todo).getByText("Plan sprint")).toBeInTheDocument();
+		expect(within(todo).queryByText("Ship it")).not.toBeInTheDocument();
+		const done = screen
+			.getByRole("heading", { name: "DONE (01)" })
+			.closest<HTMLElement>(".cards-column")!;
+		expect(within(done).getByText("Ship it")).toBeInTheDocument();
+		expect(screen.getByRole("heading", { name: "BACKLOG (0)" })).toBeInTheDocument();
+		expect(screen.getAllByText("No tasks in this column yet.")).toHaveLength(3);
+	});
+
+	it("renders points, tags and the assignee on a card", async () => {
+		renderDashboard([
+			tasksMock([task(1, { pointEstimate: "FOUR", tags: ["NODE_JS"], assignee: null })]),
+		]);
+		expect(await screen.findByText("4 Points")).toBeInTheDocument();
+		expect(screen.getByText("NODE JS")).toBeInTheDocument();
+		expect(screen.getAllByText("Unassigned").length).toBeGreaterThan(0);
+	});
+
+	it("shows the API error message when the query fails", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		renderDashboard([
+			{
+				request: { query: TasksDocument, variables: { input: {} } },
+				error: new Error("network down"),
+			},
+		]);
+		expect(await screen.findByText(/Error loading tasks: network down/)).toBeInTheDocument();
+	});
+
+	it("filters by name on the client and sends the other filters to the API", async () => {
+		const filter: FilterTaskInput = { name: "DOCS", status: "TODO" };
+		renderDashboard(
+			[
+				tasksMock([task(1, { name: "Write docs" }), task(2, { name: "Fix bug" })], {
+					status: "TODO",
+				}),
+			],
+			{ filterInput: filter },
+		);
+		expect(await screen.findByText("Write docs")).toBeInTheDocument();
+		expect(screen.queryByText("Fix bug")).not.toBeInTheDocument();
+	});
+
+	it("opens the edit callback from a card menu", async () => {
+		const onEditTask = vi.fn();
+		const t = task(1, { name: "Edit me" });
+		renderDashboard([tasksMock([t])], { onEditTask });
+		await screen.findByText("Edit me");
+		fireEvent.click(screen.getByRole("button", { name: "More options for task" }));
+		const edit = await screen.findByRole("button", { name: "Edit" });
+		fireEvent.click(edit);
+		expect(onEditTask).toHaveBeenCalledTimes(1);
+		expect(onEditTask.mock.calls[0]?.[0]).toMatchObject({ id: "t1", name: "Edit me" });
+	});
+});

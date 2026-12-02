@@ -10,11 +10,15 @@ import { useMutation } from "@apollo/client";
 import { CREATE_TASK_MUTATION, UPDATE_TASK_MUTATION } from "../../graphql/mutations";
 import { GET_TASKS_LIST } from "../../graphql/queries";
 import { toast } from "react-toastify";
+import {
+	getPointEstimateEnum,
+	getTagColors,
+	convertPointEstimateToNumber,
+} from "../../utils/taskHelpers";
 
 import type {
 	TaskTag,
 	User,
-	PointEstimate,
 	CreateTaskMutation,
 	UpdateTaskMutation,
 	Task,
@@ -25,82 +29,6 @@ interface TaskModalProps {
 	onClose: () => void;
 	taskToEdit: Task | null;
 }
-
-// Helper functions for PointsEstimate
-const getPointEstimateEnum = (estimate: number | null): PointEstimate | null => {
-	switch (estimate) {
-		case 0:
-			return "ZERO";
-		case 1:
-			return "ONE";
-		case 2:
-			return "TWO";
-		case 4:
-			return "FOUR";
-		case 8:
-			return "EIGHT";
-		default:
-			console.warn(
-				`Attempted to convert unknown estimate number: ${estimate}. Defaulting to ZERO.`,
-			);
-			return "ZERO";
-	}
-};
-
-export const convertPointEstimateToNumber = (
-	pointEstimate: PointEstimate | null | undefined,
-): number | null => {
-	switch (pointEstimate) {
-		case "ZERO":
-			return 0;
-		case "ONE":
-			return 1;
-		case "TWO":
-			return 2;
-		case "FOUR":
-			return 4;
-		case "EIGHT":
-			return 8;
-		default:
-			return null;
-	}
-};
-
-// Helper functions for Tags
-export const getTagColors = (tag: TaskTag): { backgroundColor: string; textColor: string } => {
-	switch (tag) {
-		case "IOS":
-			return {
-				backgroundColor: "var(--color-neutral-4-1)",
-				textColor: "var(--color-neutral-1)",
-			};
-		case "ANDROID":
-			return {
-				backgroundColor: "var(--color-secondary-4-1)",
-				textColor: "var(--color-secondary-4)",
-			};
-		case "REACT":
-			return {
-				backgroundColor: "var(--color-blue-light)",
-				textColor: "var(--color-blue-bright)",
-			};
-		case "NODE_JS":
-			return {
-				backgroundColor: "var(--color-tertiary-4-1)",
-				textColor: "var(--color-tertiary-4)",
-			};
-		case "RAILS":
-			return {
-				backgroundColor: "var(--color-primary-4-1)",
-				textColor: "var(--color-primary-4)",
-			};
-		default:
-			return {
-				backgroundColor: "var(--color-neutral-4)",
-				textColor: "var(--color-neutral-1)",
-			};
-	}
-};
 
 const TaskFormModal = ({ isOpen, onClose, taskToEdit }: TaskModalProps) => {
 	const [taskName, setTaskName] = useState("");

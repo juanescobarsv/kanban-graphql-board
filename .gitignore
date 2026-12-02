@@ -58,9 +58,11 @@ yarn.lock
 .pnpm-store/
 
 # Testing
-coverage/ # Test coverage reports
+coverage/
 
 # Other common ignores
 .cache/
 .eslintcache
 .prettiercache
+test-results/
+playwright-report/

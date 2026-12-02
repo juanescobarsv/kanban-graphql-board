@@ -10,7 +10,7 @@ import eslintConfigPrettier from "eslint-config-prettier";
 export default [
   // 1. Global ignores for build artifacts, node modules, and generated code
   {
-    ignores: ["node_modules/", "dist/", "build/", "src/graphql/generated/"],
+    ignores: ["node_modules/", "dist/", "build/", "coverage/", "test-results/", "playwright-report/", "src/graphql/generated/"],
   },
 
   // 2. Recommended base JavaScript rules
@@ -110,6 +110,15 @@ export default [
       "@typescript-eslint/consistent-type-definitions": "off",     // Disable for generated files
       "@typescript-eslint/array-type": "off",                     // Disable for generated files
       // Add any other rules that conflict with generated code here
+    },
+  },
+  // Test doubles legitimately use empty functions and detached methods.
+  {
+    files: ["**/*.test.{ts,tsx}", "src/test/**", "e2e/**"],
+    rules: {
+      "@typescript-eslint/no-empty-function": "off",
+      "@typescript-eslint/unbound-method": "off",
+      "max-len": "off",
     },
   },
   // 5. Prettier config should be the last extension to disable formatting rules

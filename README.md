@@ -1,33 +1,93 @@
-# Task Management Application
+# Kanban GraphQL Board: a task board over a GraphQL API
 
-A modern task management application designed to help users browse and add tasks efficiently.
+> Private repository. The demo GIF and screenshots are added in a separate change once the UI is final.
 
-Built with React, TypeScript, Vite and SASS, this project demonstrates clean code practices, clear communication, and adherence to design specifications.
+## At a glance
+Plain-text facts for people and for automated readers.
+- **What it is:** a single-page task board (React, TypeScript, Apollo Client) that reads and writes tasks through a GraphQL API.
+- **Problem it solves:** browsing, filtering and editing a team's tasks by status in one view, with the data layer kept behind typed GraphQL operations.
+- **Key capabilities:** five status columns; name search and a filter panel (name, due date, owner, status, tags, points); create, edit and delete tasks; drag and drop between and within columns; loading and error states.
+- **Tech stack:** TypeScript 5.8 (strict), React 19.1, Vite 6.4, Apollo Client 3.13, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI, react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm.
+- **Results (measured 2026-12-02):** 54 unit and component tests; 90.7% line coverage on the files with logic (floor 80%); 3 Playwright e2e tests on the production build; reproduce with `npm run test:coverage` and `npm run test:e2e`.
+- **Status and version:** v0.1.0, 2026-12-02. Not an AI project: no model calls, retrieval or evals.
+- **Data:** the app shows whatever the configured GraphQL API returns; all tests use synthetic fixtures and never call a live API.
+- **Where to look:** [Decisions](docs/decisions.md) · [Build log](docs/build-log.md)
 
-## 🚀 Live Demo
+## Contents
+[Why](#why-this-exists) · [Features](#features) · [Architecture](#architecture) · [Key decisions](#key-decisions-why-x-over-y) · [Tech stack](#tech-stack) · [Quality](#quality) · [Built with agents](#built-with-agents) · [Run locally](#run-locally) · [Trade-offs](#trade-offs-and-what-i-would-do-next) · [Author](#author)
 
-[PENDING: Link to Vercel]
+## Why this exists
+A kanban view is a good test of a GraphQL client: lists grouped by a field, optimistic local state, mutations that must refresh the list, and forms with many optional fields. This project follows an external design brief for the look and keeps the data layer typed end to end.
 
-## ✨ Features
+## Features
+- Tasks grouped into BACKLOG, TODO, IN PROGRESS, DONE and CANCELLED columns with counts.
+- Search by name from the top bar; filter panel with owner, status, tags, points and due date.
+- Create and edit tasks in a modal (name, estimate, assignee, tags, due date); delete from the card menu with a confirmation.
+- Drag cards between columns or reorder within one (keyboard and pointer).
+- Keyboard-operable icon buttons with accessible names; loading and error messages announced as live regions.
+- Error boundary and 404 page.
 
-- **Task Browsing:** View existing tasks.
-- **Task Creation:** Add new tasks for users.
-- **User Management (Placeholder):** Integration points for user-related features.
-- **Responsive Design:** Adapts to various screen sizes (desktop-first approach as per design).
-- **GraphQL API Integration:** Connects to a backend GraphQL API for data management.
-- **Robust Error Handling:** Global error boundary for a better user experience.
+## Architecture
+```mermaid
+flowchart LR
+  UI[React components] -->|useTasksQuery / useMutation| AC[Apollo Client 3 + InMemoryCache]
+  AC -->|HTTP POST /graphql| API[(GraphQL API via VITE_GRAPHQL_API_URI)]
+  GEN[graphql-codegen types and documents] -.types.-> UI
+  DND[dnd-kit] --> UI
+  UI --> LS[Local task state for drag and drop]
+```
+The board query runs once per filter set; name search is applied on the client, other filters go to the API. Create, update and delete refetch the task list. Drag and drop updates local state only (see trade-offs). Decisions: [docs/decisions.md](docs/decisions.md).
 
-## 🛠️ Technologies & Libraries Used
+## Key decisions: why X over Y
+- Kept the original design instead of adopting a design system: it follows an external brief ([ADR-001](docs/decisions.md)).
+- Kept npm instead of switching to pnpm: no product gain for the lockfile churn ([ADR-002](docs/decisions.md)).
+- Apollo `MockedProvider` plus a network-level fake instead of MSW: no extra dependency and no test can reach a real API ([ADR-003](docs/decisions.md)).
+- Test that hand-written GraphQL operations equal the generated documents instead of regenerating in CI, which needs the live schema ([ADR-004](docs/decisions.md)).
+- Drag activates after 5px instead of immediately, so card menu clicks work ([ADR-005](docs/decisions.md)).
 
-- **Frontend Framework:** [React](https://react.dev/)
-- **Language:** [TypeScript](https://www.typescriptlang.org/)
-- **Build Tool:** [Vite](https://vitejs.dev/)
-- **Styling:** [Sass (Syntactically Awesome Style Sheets)](https://sass-lang.com/)
-- **Routing:** [React Router DOM](https://reactrouter.com/en/main)
-- **GraphQL Client:** [Apollo Client](https://www.apollographql.com/docs/react/)
-- **Linting:** [ESLint](https://eslint.org/)
-- **Code Formatting:** [Prettier](https://prettier.io/)
+## Tech stack
+- **App:** React 19.1, TypeScript 5.8 strict, Vite 6.4, React Router 7.6, Sass, Radix UI dialog and popover, react-datepicker, react-toastify, dnd-kit.
+- **Data:** Apollo Client 3.13, GraphQL 16, graphql-codegen (typescript, typescript-operations, typescript-react-apollo).
+- **Quality:** Vitest 5, Testing Library, Playwright, v8 coverage, ESLint (type-checked rules), Prettier.
+- **Not used:** server rendering, a database, authentication logic (an optional bearer token is passed through), AI features.
 
-## 📁 Project Structure Rationale
+## Quality
+| Metric | Value (from real runs, 2026-12-02) |
+|---|---|
+| Tests / coverage | 54 tests; lines 90.7%, statements 90.7%, functions 88.0%, branches 82.8% on files with logic (`npm run test:coverage`) |
+| End to end | 3 Playwright tests on the production build, API intercepted (`npm run test:e2e`) |
+| Lint / types | ESLint `--max-warnings 0`, `tsc -b` strict: both clean |
+| Eval results, latency, cost | not applicable (no AI features, no server) |
+| Lighthouse | not measured |
 
-The project follows a component-driven architecture, aiming for clear separation of concerns and maintainability.
+CI is defined in `.github/workflows/ci.yml` (lint, format, typecheck, coverage, build, e2e). The numbers above are from local runs on 2026-12-02.
+
+## Built with agents
+Polished on 2026-12-02 in an unattended run: an orchestrator agent wrote the changes, a separate `code-reviewer` agent reviewed each PR and posted a verdict, and each PR merged only after local lint, typecheck, tests, build and e2e passed. Reviews caught a test that could not fail and a fix with no test; both were fixed before merge. Details in [docs/build-log.md](docs/build-log.md).
+
+## Run locally
+Requires Node 20 or newer and a GraphQL API that implements the schema in `src/graphql/generated/graphql.ts`.
+```bash
+git clone https://github.com/juanescobarsv/kanban-graphql-board.git
+cd kanban-graphql-board
+npm ci
+cp .env.example .env     # set VITE_GRAPHQL_API_URI to your API
+npm run dev              # http://localhost:5173
+```
+Without an API, the tests still run: `npm test`, `npm run test:coverage`, `npx playwright install chromium && npm run test:e2e`. Other scripts: `npm run lint`, `npm run typecheck`, `npm run build`, `npm run codegen` (needs the live schema).
+
+## Trade-offs and what I would do next
+- Drag and drop is not persisted: moves change local state only, and a refetch resets them. The update mutation already exists; wiring `status` and `position` is the next step.
+- Card attachment, subtask and comment counts are fixed placeholders; the API has no such fields.
+- `DateTime` is typed as `Date` by codegen but sent as an ISO string, and the form can send a null date or estimate where the schema says required. Fixing it needs the live schema.
+- Apollo Client 3 to 4, and Vite and React tooling majors, are deliberately not upgraded in this pass.
+- Layout is desktop first with minimal responsive rules.
+
+## Author
+**Juan Escobar**
+- GitHub: https://github.com/juanescobarSV
+- LinkedIn: https://www.linkedin.com/in/juanescobarsv/
+- Other projects:
+  - pr-review-copilot: pull request review agent on the Claude Agent SDK and a custom Model Context Protocol (MCP) server.
+  - churn-radar: churn prediction with hybrid retrieval and an LLM evaluation suite on synthetic data.
+  - teamboard-saas: multi-tenant kanban SaaS with Postgres row-level security and realtime sync.

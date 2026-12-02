@@ -1,7 +1,7 @@
 {
-	"name": "latest",
+	"name": "kanban-graphql-board",
 	"private": true,
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
@@ -65,5 +65,25 @@
 		"vite": "^6.3.5",
 		"vite-plugin-svgr": "^4.3.0",
 		"vitest": "^5.1.2"
-	}
+	},
+	"description": "Task board over a GraphQL API: React 19, TypeScript, Apollo Client, drag and drop, tested with Vitest and Playwright.",
+	"license": "MIT",
+	"author": "Juan Escobar",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/juanescobarsv/kanban-graphql-board.git"
+	},
+	"bugs": {
+		"url": "https://github.com/juanescobarsv/kanban-graphql-board/issues"
+	},
+	"keywords": [
+		"graphql",
+		"apollo-client",
+		"react",
+		"typescript",
+		"kanban",
+		"drag-and-drop",
+		"playwright",
+		"vitest"
+	]
 }

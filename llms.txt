@@ -1,0 +1,15 @@
+# Kanban GraphQL Board
+
+> A task board (React 19, TypeScript, Vite, Apollo Client 3) over a GraphQL API: five status columns, search and filters, create, edit and delete tasks, drag and drop between columns. Private repository. Version 0.1.0 (2026-12-02). Repo: https://github.com/juanescobarsv/kanban-graphql-board
+
+## Stack
+TypeScript 5.8 strict, React 19.1, Vite 6.4, Apollo Client 3.13, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI (dialog, popover), react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm. Not used: server-side rendering, a database, AI features.
+
+## Results (measured 2026-12-02)
+- 54 unit and component tests; coverage on files with logic: 90.7% lines, 88.0% functions, 82.8% branches (floor 80%).
+- 3 Playwright e2e tests against the production build with the API intercepted.
+
+## Key docs
+- [README](README.md)
+- [Decisions](docs/decisions.md)
+- [Build log](docs/build-log.md)

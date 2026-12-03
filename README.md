@@ -1,6 +1,6 @@
 # Kanban GraphQL Board: a task board over a GraphQL API
 
-> The GIF and screenshots below are captured from the production build with the API intercepted (synthetic data).
+> Public repository. Live page: https://task-manager-app-lilac-delta.vercel.app (public). The challenge's original GraphQL API no longer exists, so the live page shows the app's graceful error state, not live data. The GIF and screenshots below are captured from the production build with the API intercepted (synthetic data).
 
 ![Demo: the board loads with its status columns, the search box narrows the cards to one task, then a new task is created in a modal and appears in the TODO column](docs/demo.gif)
 
@@ -106,7 +106,13 @@ Without an API, the tests still run: `npm test`, `npm run test:coverage`, `npx p
 **Juan Escobar**
 - GitHub: https://github.com/juanescobarSV
 - LinkedIn: https://www.linkedin.com/in/juanescobarsv/
-- Other projects:
-  - pr-review-copilot: pull request review agent on the Claude Agent SDK and a custom Model Context Protocol (MCP) server.
-  - churn-radar: churn prediction with hybrid retrieval and an LLM evaluation suite on synthetic data.
-  - teamboard-saas: multi-tenant kanban SaaS with Postgres row-level security and realtime sync.
+- Other projects (all public):
+  - https://github.com/juanescobarsv/agent-orchestrator
+  - [pr-review-copilot](https://github.com/juanescobarsv/pr-review-copilot): pull request review agent on the Claude Agent SDK and a custom Model Context Protocol (MCP) server.
+  - [churn-radar](https://github.com/juanescobarsv/churn-radar): churn prediction with hybrid retrieval and an LLM evaluation suite on synthetic data.
+  - https://github.com/juanescobarsv/field-copilot-mobile
+  - https://github.com/juanescobarsv/mcp-gateway
+  - [teamboard-saas](https://github.com/juanescobarsv/teamboard-saas): multi-tenant kanban SaaS with Postgres row-level security and realtime sync.
+  - https://github.com/juanescobarsv/storefront-fake-checkout
+  - https://github.com/juanescobarsv/validated-todo-list
+  - https://github.com/juanescobarsv/rick-and-morty-registry

@@ -29,7 +29,7 @@ interface DashboardProps {
 const Dashboard = ({ onEditTask, filterInput = {} }: DashboardProps) => {
 	const { name: nameFilter, ...apiFilterInput } = filterInput;
 
-	const { loading, error, data } = useTasksQuery({
+	const { loading, error, data, refetch } = useTasksQuery({
 		variables: {
 			input: apiFilterInput,
 		},
@@ -191,7 +191,15 @@ const Dashboard = ({ onEditTask, filterInput = {} }: DashboardProps) => {
 		// Explicitly cast error to Error to ensure 'message' property exists for TypeScript
 		return (
 			<div className='dashboard error-message' role='alert'>
-				Error loading tasks: {(error as Error).message}
+				<p>Error loading tasks: {(error as Error).message}</p>
+				<p>
+					This board was built against a training API that is no longer online, so a live deployment
+					cannot load tasks. The tests and the demo capture in the README show the board working
+					against a mocked API.
+				</p>
+				<button type='button' onClick={() => void refetch()}>
+					Try again
+				</button>
 			</div>
 		);
 	}

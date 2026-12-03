@@ -41,4 +41,13 @@
 
 .dashboard.error-message {
 	color: variables.$color-primary-2;
+
+	p {
+		margin: 0 0 variables.$space-sm;
+	}
+
+	button {
+		cursor: pointer;
+		padding: variables.$space-xs variables.$space-md;
+	}
 }

@@ -67,6 +67,8 @@ describe("Dashboard", () => {
 			},
 		]);
 		expect(await screen.findByText(/Error loading tasks: network down/)).toBeInTheDocument();
+		expect(screen.getByText(/no longer online/)).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
 	});
 
 	it("filters by name on the client and sends the other filters to the API", async () => {

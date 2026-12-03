@@ -33,3 +33,12 @@
 		padding: variables.$space-sm;
 	}
 }
+
+// Status messages inherited the dark body text colour on the dark background (contrast 1.01:1).
+.dashboard.loading-message {
+	color: variables.$color-neutral-2;
+}
+
+.dashboard.error-message {
+	color: variables.$color-primary-2;
+}

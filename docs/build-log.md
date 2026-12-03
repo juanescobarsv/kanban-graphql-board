@@ -29,3 +29,13 @@ README corrections found against the code:
 ## Skipped
 
 - Feature PR: name search already exists; nothing small and API-backed was left.
+
+## PR: accessibility and SEO polish (2026-12-02)
+
+- Lighthouse mobile on the production build (plain `npm run build`, local static server, 3 runs): accessibility 96 to 100, SEO 91 to 100; performance 66 and best practices 96 unchanged.
+- The "Loading tasks" and error messages used dark text on the dark background (contrast 1.01:1). They now use existing color tokens: 5.25:1 for the loading text and 7.63:1 for the error text on `#222528`.
+- The Suspense fallback of the lazy dashboard ("Loading tasks...", added by the code-splitting PR) uses the same loading-message class, so it is readable too.
+- `index.html` gets a meta description.
+- The remaining best-practices item is console errors caused by the missing challenge API, not source maps. A source-map fix would conflict with the code-splitting PR in `vite.config.ts`, so it is a follow-up after that PR merges.
+- Measuring note: the Playwright build bakes in a fake API URL; run a plain build before Lighthouse or best practices reads 79 instead of 96.
+- Gates, local only (GitHub Actions is billing-blocked): typecheck, lint, unit tests, build, e2e.

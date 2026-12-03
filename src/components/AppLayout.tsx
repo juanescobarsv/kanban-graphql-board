@@ -87,7 +87,7 @@ const AppLayout = () => {
 				<div className='main-content__task-board-wrapper'>
 					<Suspense
 						fallback={
-							<div role='status' aria-live='polite'>
+							<div className='dashboard loading-message' role='status' aria-live='polite'>
 								Loading tasks...
 							</div>
 						}

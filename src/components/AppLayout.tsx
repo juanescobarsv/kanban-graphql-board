@@ -3,10 +3,10 @@ import Sidebar from "./sidebar-topbar/Sidebar";
 import TopBar from "./sidebar-topbar/TopBar";
 import Icons from "./ui-elements/Icon";
 import { SwitchButton, AddButton } from "./ui-elements/Button";
-import TaskFormModal from "./modals-popovers/NewTask";
 import type { Task, FilterTaskInput } from "../graphql/generated/graphql";
 const LazyDashboard = React.lazy(() => import("./dashboard/Dashboard"));
-import FilterPanel from "./modals-popovers/FilterPanel";
+const LazyTaskFormModal = React.lazy(() => import("./modals-popovers/NewTask"));
+const LazyFilterPanel = React.lazy(() => import("./modals-popovers/FilterPanel"));
 
 const AppLayout = () => {
 	const [isTaskFormModalOpen, setIsTaskFormModalOpen] = useState(false);
@@ -54,6 +54,12 @@ const AppLayout = () => {
 		setIsFilterModalOpen(false);
 	};
 
+	// Mount each heavy dialog (and download its chunk) on first open, then keep it mounted.
+	const [hasOpenedTaskForm, setHasOpenedTaskForm] = useState(false);
+	const [hasOpenedFilters, setHasOpenedFilters] = useState(false);
+	if (isTaskFormModalOpen && !hasOpenedTaskForm) setHasOpenedTaskForm(true);
+	if (isFilterModalOpen && !hasOpenedFilters) setHasOpenedFilters(true);
+
 	return (
 		<div className='app-layout'>
 			<div className='sidebar-container'>
@@ -79,24 +85,35 @@ const AppLayout = () => {
 				</div>
 
 				<div className='main-content__task-board-wrapper'>
-					<Suspense fallback={<div>Loading tasks...</div>}>
+					<Suspense
+						fallback={
+							<div role='status' aria-live='polite'>
+								Loading tasks...
+							</div>
+						}
+					>
 						<LazyDashboard onEditTask={handleEditTask} filterInput={currentFilters} />
 					</Suspense>
 				</div>
 			</div>
 
-			<TaskFormModal
-				isOpen={isTaskFormModalOpen}
-				onClose={handleTaskFormModalClose}
-				taskToEdit={taskBeingEdited}
-			/>
-
-			<FilterPanel
-				isOpen={isFilterModalOpen}
-				onClose={handleCloseFilterModal}
-				onApplyFilters={handleApplyFilters}
-				currentFilters={currentFilters}
-			/>
+			<Suspense fallback={null}>
+				{hasOpenedTaskForm && (
+					<LazyTaskFormModal
+						isOpen={isTaskFormModalOpen}
+						onClose={handleTaskFormModalClose}
+						taskToEdit={taskBeingEdited}
+					/>
+				)}
+				{hasOpenedFilters && (
+					<LazyFilterPanel
+						isOpen={isFilterModalOpen}
+						onClose={handleCloseFilterModal}
+						onApplyFilters={handleApplyFilters}
+						currentFilters={currentFilters}
+					/>
+				)}
+			</Suspense>
 		</div>
 	);
 };

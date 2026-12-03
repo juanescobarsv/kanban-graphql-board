@@ -58,3 +58,19 @@ test("unknown routes show the 404 page", async ({ page }) => {
 	await page.getByRole("link", { name: "Go to Home" }).click();
 	await expect(page.locator(".app-layout")).toBeVisible();
 });
+
+test("the lazy-loaded filter panel opens, filters the board and closes", async ({ page }) => {
+	await mockApi(page);
+	await page.goto("/");
+	await expect(page.getByText("Set up CI pipeline")).toBeVisible();
+
+	await page.getByRole("button", { name: "Open filters" }).click();
+	const panel = page.getByRole("dialog", { name: "Filter Tasks" });
+	await expect(panel).toBeVisible();
+
+	await panel.getByPlaceholder("Filter by name").fill("flaky");
+	await panel.getByRole("button", { name: "Apply Filters" }).click();
+	await expect(panel).toHaveCount(0);
+	await expect(page.getByText("Fix flaky sync test")).toBeVisible();
+	await expect(page.getByText("Set up CI pipeline")).toHaveCount(0);
+});

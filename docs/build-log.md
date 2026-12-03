@@ -1,9 +1,11 @@
 # Build log
 
 ## Baseline (2026-12-02)
+
 Fresh `npm ci` (public registry; the default private registry blocks locked versions with known CVEs). lint, typecheck, build and format all clean. No tests existed. CI only linted and built. Stack from the lockfile: React 19.1.0, TypeScript 5.8.3, Vite 6.4.6 (lockfile; 6.3.5 was installed at first), Apollo Client 3.13.8, GraphQL 16.11, react-router-dom 7.6.1, dnd-kit core 6.3.1, Sass 1.89.0.
 
 README corrections found against the code:
+
 - "Task Browsing / Creation" is true; editing, deleting, a filter panel and name search also exist and were not mentioned.
 - Drag and drop moves cards in local state only; the API mutation is a TODO, so a reload resets it.
 - Attachment, subtask and comment counts on cards are fixed placeholders (0, 5, 3), not API data.
@@ -13,13 +15,17 @@ README corrections found against the code:
 - The Vercel debug `console.warn` and an unused `sass-migrator` dependency were present.
 
 ## Branch ledger
-| Branch | PR | Result |
-|---|---|---|
-| polish/tests-ci | #3 | merged: Vitest, Playwright, coverage floor, CI workflow, drag-click fix |
-| polish/types-hygiene | #4 | merged: accessibility, `isLoading` fix, dependency hygiene |
-| polish/docs | #5 | merged: README, licence, security, dependabot, llms.txt, ADRs |
-| polish/demo-gif | #7 | demo GIF (7 frames, 7.9 s, 247 kB), 2 screenshots, `npm run demo:gif` (gifenc 1.0.3, pngjs 7.0.0 pinned) |
+
+| Branch               | PR  | Result                                                                                                   |
+| -------------------- | --- | -------------------------------------------------------------------------------------------------------- |
+| polish/tests-ci      | #3  | merged: Vitest, Playwright, coverage floor, CI workflow, drag-click fix                                  |
+| polish/types-hygiene | #4  | merged: accessibility, `isLoading` fix, dependency hygiene                                               |
+| polish/docs          | #5  | merged: README, licence, security, dependabot, llms.txt, ADRs                                            |
+| polish/demo-gif      | #7  | demo GIF (7 frames, 7.9 s, 247 kB), 2 screenshots, `npm run demo:gif` (gifenc 1.0.3, pngjs 7.0.0 pinned) |
 
 | chore/docker-compose | #9 | Dockerfile (node build, nginx with SPA fallback), docker-compose.yml on :8080, v1.0.0 |
+| perf/code-splitting | #10 | open: task form and filter panel (with react-datepicker) lazy-loaded, vendor manualChunks; entry chunk 224.6 to 19.0 kB gzip, first-paint JavaScript about 172 kB gzip (react 71, apollo 58, radix 24), performance 66 to 70, LCP 5.8 to 5.1 s, unused JavaScript 443 to 305 KiB; a first draft crashed from a circular import (caught by e2e), CommonJS helpers are pinned to the react chunk; new e2e opens the filter panel |
+
 ## Skipped
+
 - Feature PR: name search already exists; nothing small and API-backed was left.

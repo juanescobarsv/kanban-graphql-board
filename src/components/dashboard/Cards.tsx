@@ -55,8 +55,16 @@ const Cards = ({
 		cardClasses.push(className);
 	}
 
-	const InfoItem = ({ count, iconName }: { count: number; iconName: string }) => (
-		<div className='info-item'>
+	const InfoItem = ({
+		count,
+		iconName,
+		kind,
+	}: {
+		count: number;
+		iconName: string;
+		kind: string;
+	}) => (
+		<div className='info-item' title={`Placeholder value: the API has no ${kind} data`}>
 			<span className='info-item__number'>{count}</span>
 			<span className='info-item__icon'>
 				<MenuIcon iconName={iconName} />
@@ -174,9 +182,9 @@ const Cards = ({
 			<div className='card__section-4'>
 				<Avatar avatarName={avatarName} size='s' text={avatarText} />{" "}
 				<div className='card__info-items'>
-					<InfoItem count={attachmentCount} iconName='attachment' />
-					<InfoItem count={subtaskCount} iconName='node' />
-					<InfoItem count={commentCount} iconName='chat' />
+					<InfoItem count={attachmentCount} iconName='attachment' kind='attachment' />
+					<InfoItem count={subtaskCount} iconName='node' kind='subtask' />
+					<InfoItem count={commentCount} iconName='chat' kind='comment' />
 				</div>
 			</div>
 		</div>

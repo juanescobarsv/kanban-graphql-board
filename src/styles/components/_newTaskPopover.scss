@@ -275,7 +275,7 @@
 		margin-top: variables.$space-xs;
 
 		.create-tag-button {
-			@include mixins.button-styles(variables.$color-primary-4, variables.$color-neutral-1);
+			@include mixins.button-styles(variables.$color-primary-4, variables.$color-on-accent);
 			padding: variables.$space-xs variables.$space-md;
 			font-size: 14px;
 		}

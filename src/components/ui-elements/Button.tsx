@@ -71,6 +71,7 @@ const IconButton = ({
 			role='button'
 			tabIndex={0}
 			aria-label={label}
+			title={label}
 			aria-pressed={isSelected}
 		>
 			<Icons name={iconName} />
@@ -96,13 +97,13 @@ export const SwitchButton = ({ onSelect, initialSelected = "function" }: SwitchB
 		<div className='switch-button-group'>
 			<IconButton
 				iconName='menu'
-				label='Menu view'
+				label='Table view'
 				isSelected={selectedIcon === "menu"}
 				onClick={() => handleSelect("menu")}
 			/>
 			<IconButton
 				iconName='function'
-				label='Function view'
+				label='Board view'
 				isSelected={selectedIcon === "function"}
 				onClick={() => handleSelect("function")}
 			/>

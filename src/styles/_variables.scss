@@ -1,10 +1,29 @@
 // Colors
-$color-neutral-1: #ffffff;
-$color-neutral-2: #94979a;
-$color-neutral-3: #393d41;
-$color-neutral-4: #2c2f33;
-$color-neutral-4-1: rgba(148, 151, 154, 0.5);
-$color-neutral-5: #222528;
+// Neutral palette. The dark values are the original look; the light values apply under [data-theme="light"].
+$dark-neutral-1: #ffffff;
+$dark-neutral-2: #94979a;
+$dark-neutral-3: #393d41;
+$dark-neutral-4: #2c2f33;
+$dark-neutral-4-1: rgba(148, 151, 154, 0.5);
+$dark-neutral-5: #222528;
+$dark-background: #222528;
+$light-neutral-1: #1d2024;
+$light-neutral-2: #5a5e63;
+$light-neutral-3: #d9dce0;
+$light-neutral-4: #ffffff;
+$light-neutral-4-1: rgba(90, 94, 99, 0.35);
+$light-neutral-5: #eef0f2;
+$light-background: #e8eaed;
+
+// Components read the neutrals through CSS variables so the theme can change at runtime.
+$color-neutral-1: var(--color-neutral-1);
+$color-neutral-2: var(--color-neutral-2);
+$color-neutral-3: var(--color-neutral-3);
+$color-neutral-4: var(--color-neutral-4);
+$color-neutral-4-1: var(--color-neutral-4-1);
+$color-neutral-5: var(--color-neutral-5);
+// Text on an accent-colored background stays white in both themes.
+$color-on-accent: #ffffff;
 
 $color-primary-1: #f4ccc8;
 $color-primary-2: #eba59e;
@@ -28,7 +47,7 @@ $color-blue-bright: #61dafb;
 $color-blue-light: rgba(97, 218, 251, 0.2);
 
 $text-color: #262338;
-$background-color: #222528;
+$background-color: var(--color-background);
 
 // Typography
 $font-family-sans-serif: "SF Compact Display", sans-serif;

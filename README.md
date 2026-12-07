@@ -1,6 +1,6 @@
 # Kanban GraphQL Board: a task board over a GraphQL API
 
-> Public repository. Live page: https://task-manager-app-lilac-delta.vercel.app (public). The challenge's original GraphQL API no longer exists, so the deployed page runs on a built-in demo API: sample tasks held in your browser, with search, filters, create, edit and delete all working until you reload. The GIF and screenshots below are captured from the production build with the API intercepted (synthetic data).
+> Public repository. Live page: https://task-manager-app-lilac-delta.vercel.app (public). The Ravn coding challenge's original GraphQL API no longer exists, so the deployed page runs on a built-in demo API: sample tasks held in your browser, with search, filters, create, edit and delete all working until you reload. The GIF and screenshots below are captured from the production build with the API intercepted (synthetic data).
 
 ![Demo: the board loads with its status columns, the search box narrows the cards to one task, then a new task is created in a modal and appears in the TODO column](docs/demo.gif)
 
@@ -12,8 +12,8 @@ Plain-text facts for people and for automated readers.
 - **Problem it solves:** browsing, filtering and editing a team's tasks by status in one view, with the data layer kept behind typed GraphQL operations.
 - **Key capabilities:** five status columns; name search and a filter panel (name, due date, owner, status, tags, points); create, edit and delete tasks; drag and drop between and within columns; loading and error states.
 - **Tech stack:** TypeScript 5.8 (strict), React 19.1, Vite 6.4, Apollo Client 3.13, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI, react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm.
-- **Results (measured 2026-12-07):** 58 unit and component tests; 90.5% line coverage on the files with logic (floor 80%); 5 Playwright e2e tests on the production build (4 against an intercepted API, 1 against the deployed demo build); reproduce with `npm run test:coverage` and `npm run test:e2e`.
-- **Status and version:** v1.1.1, 2026-12-07. Not an AI project: no model calls, retrieval or evals.
+- **Results (measured 2026-12-07):** 65 unit and component tests; 90.6% line coverage on the files with logic (floor 80%); 6 Playwright e2e tests on production builds (4 against an intercepted API, 2 against the deployed demo build); reproduce with `npm run test:coverage` and `npm run test:e2e`.
+- **Status and version:** v1.2.0, 2026-12-07. Not an AI project: no model calls, retrieval or evals.
 - **CI:** GitHub Actions was unavailable at release time; release gated by local checks on 2026-12-02.
 - **Data:** by default (the deployed page) the app uses the in-browser demo API in `src/services/demoApi.ts` with synthetic sample tasks. With `VITE_LIVE_API=true` and `VITE_GRAPHQL_API_URI` set it shows whatever that GraphQL API returns. Tests never call a live API.
 - **Where to look:** [Decisions](docs/decisions.md) · [Build log](docs/build-log.md)
@@ -36,6 +36,9 @@ The written trail of every merged pull request is in [docs/pr-history.md](docs/p
 - Create and edit tasks in a modal (name, estimate, assignee, tags, due date); delete from the card menu with a confirmation.
 - Drag cards between columns or reorder within one (keyboard and pointer).
 - Keyboard-operable icon buttons with accessible names; loading and error messages announced as live regions.
+- Board and table views (the two icons above the board), sharing the same search and filters.
+- Light and dark theme from the sun/moon button in the top bar; the choice is remembered in the browser.
+- Sidebar links other than Dashboard are placeholders from the original design: they are disabled and show a "Placeholder" tooltip on hover and keyboard focus. The attachment, subtask and comment counters on cards carry the same hint.
 - Error boundary and 404 page.
 - Built-in demo API: unless `VITE_LIVE_API=true`, an Apollo link answers the six operations from sample data in memory, so the deployed page works without a server.
 
@@ -72,13 +75,13 @@ The board query runs once per filter set; name search is applied on the client, 
 ## Quality
 | Metric | Value (from real runs, 2026-12-02) |
 |---|---|
-| Tests / coverage | 58 tests; lines 90.5%, statements 90.4%, functions 87.1%, branches 82.8% on files with logic (`npm run test:coverage`) |
-| End to end | 5 Playwright tests on production builds: 4 with the API intercepted, 1 against the demo build that visitors see (`npm run test:e2e`) |
+| Tests / coverage | 65 tests; lines 90.6%, statements 90.6%, functions 88.9%, branches 82.1% on files with logic (`npm run test:coverage`) |
+| End to end | 6 Playwright tests on production builds: 4 with the API intercepted, 2 against the demo build that visitors see (`npm run test:e2e`) |
 | Lint / types | ESLint `--max-warnings 0`, `tsc -b` strict: both clean |
 | Eval results, latency, cost | not applicable (no AI features, no server) |
 | Lighthouse | not measured |
 
-CI is defined in `.github/workflows/ci.yml` (lint, format, typecheck, coverage, build, e2e). The numbers above are from local runs on 2026-12-07 (v1.1.1).
+CI is defined in `.github/workflows/ci.yml` (lint, format, typecheck, coverage, build, e2e). The numbers above are from local runs on 2026-12-07 (v1.2.0).
 
 ## Built with agents
 Polished on 2026-12-02 in an unattended run: an orchestrator agent wrote the changes, a separate `code-reviewer` agent reviewed each PR and posted a verdict, and each PR merged only after local lint, typecheck, tests, build and e2e passed. Reviews caught a test that could not fail and a fix with no test; both were fixed before merge. Details in [docs/build-log.md](docs/build-log.md).
@@ -99,7 +102,7 @@ Without an API, the tests still run: `npm test`, `npm run test:coverage`, `npx p
 
 ## Trade-offs and what I would do next
 - Drag and drop is not persisted: moves change local state only, and a refetch resets them. The update mutation already exists; wiring `status` and `position` is the next step.
-- Card attachment, subtask and comment counts are fixed placeholders; the API has no such fields.
+- Card attachment, subtask and comment counts and the sidebar pages are placeholders (labelled as such in the UI); the API has no such fields and the original design had no pages behind them.
 - `DateTime` is typed as `Date` by codegen but sent as an ISO string, and the form can send a null date or estimate where the schema says required. Fixing it needs the live schema.
 - Apollo Client 3 to 4, and Vite and React tooling majors, are deliberately not upgraded in this pass.
 - Layout is desktop first with minimal responsive rules.

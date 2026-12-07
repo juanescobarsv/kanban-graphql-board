@@ -70,7 +70,7 @@
 			height: 4px;
 		}
 		&::-webkit-scrollbar-thumb {
-			background-color: rgba(variables.$color-neutral-2, 0.5);
+			background-color: color-mix(in srgb, variables.$color-neutral-2 50%, transparent);
 			border-radius: 2px;
 		}
 		&::-webkit-scrollbar-track {
@@ -78,7 +78,7 @@
 		}
 		// For Firefox:
 		scrollbar-width: thin;
-		scrollbar-color: rgba(variables.$color-neutral-2, 0.5) transparent;
+		scrollbar-color: color-mix(in srgb, variables.$color-neutral-2 50%, transparent) transparent;
 	}
 
 	// Section 4: Avatar and Info Icons

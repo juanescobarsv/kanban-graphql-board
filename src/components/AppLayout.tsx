@@ -16,8 +16,10 @@ const AppLayout = () => {
 	const [currentFilters, setCurrentFilters] = useState<FilterTaskInput>({});
 	const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
+	const [view, setView] = useState<"board" | "table">("board");
+
 	const handleSwitchSelect = (selected: "menu" | "function") => {
-		console.warn("Switch button selected:", selected);
+		setView(selected === "menu" ? "table" : "board");
 	};
 
 	const handleAddButtonClick = () => {
@@ -70,8 +72,8 @@ const AppLayout = () => {
 			<div className='main-content'>
 				{isDemoApi && (
 					<p className='demo-note' role='note'>
-						Demo data: the original GraphQL API is gone, so this board runs on built-in sample data
-						in your browser. Your changes last until you reload.
+						Demo data: the original Ravn GraphQL API is gone, so this board runs on built-in sample
+						data in your browser. Your changes last until you reload.
 					</p>
 				)}
 				<div className='main-content__header'>
@@ -99,7 +101,7 @@ const AppLayout = () => {
 							</div>
 						}
 					>
-						<LazyDashboard onEditTask={handleEditTask} filterInput={currentFilters} />
+						<LazyDashboard onEditTask={handleEditTask} filterInput={currentFilters} view={view} />
 					</Suspense>
 				</div>
 			</div>

@@ -16,7 +16,11 @@ const MAX_BYTES = 3 * 1024 * 1024;
 
 execSync("npm run build", {
 	stdio: "inherit",
-	env: { ...process.env, VITE_GRAPHQL_API_URI: "http://api.test.invalid/graphql" },
+	env: {
+		...process.env,
+		VITE_LIVE_API: "true",
+		VITE_GRAPHQL_API_URI: "http://api.test.invalid/graphql",
+	},
 });
 const server = spawn(
 	"npx",

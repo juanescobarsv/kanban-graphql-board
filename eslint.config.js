@@ -10,7 +10,7 @@ import eslintConfigPrettier from "eslint-config-prettier";
 export default [
   // 1. Global ignores for build artifacts, node modules, and generated code
   {
-    ignores: ["node_modules/", "dist/", "build/", "coverage/", "test-results/", "playwright-report/", "src/graphql/generated/"],
+    ignores: ["node_modules/", "dist/", "dist-demo/", "build/", "coverage/", "test-results/", "playwright-report/", "src/graphql/generated/"],
   },
 
   // 2. Recommended base JavaScript rules

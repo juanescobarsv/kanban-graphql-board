@@ -70,3 +70,5 @@ playwright-report/
 # Claude Code local state
 .claude/
 .vercel
+
+dist-demo

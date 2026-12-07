@@ -1,5 +1,6 @@
-import { ApolloClient, InMemoryCache, ApolloLink, HttpLink } from "@apollo/client";
+import { ApolloClient, InMemoryCache, ApolloLink, HttpLink, Observable } from "@apollo/client";
 import { onError } from "@apollo/client/link/error";
+import { createDemoApi } from "./demoApi";
 
 interface ImportMetaEnv {
 	readonly VITE_GRAPHQL_API_URI?: string;
@@ -8,7 +9,9 @@ interface ImportMetaEnv {
 
 const env = import.meta.env as ImportMetaEnv;
 
-const GRAPHQL_API_URI: string = env.VITE_GRAPHQL_API_URI ?? "http://localhost:4000/graphql";
+/** With no API URL configured the board runs on the in-browser demo API (the original API is gone). */
+export const isDemoApi = !env.VITE_GRAPHQL_API_URI;
+const GRAPHQL_API_URI: string = env.VITE_GRAPHQL_API_URI ?? "";
 const AUTH_TOKEN: string | undefined = env.VITE_AUTH_TOKEN;
 
 const httpLink = new HttpLink({
@@ -47,7 +50,23 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
 	}
 });
 
-const link = ApolloLink.from([errorLink, httpLink]);
+const demoApi = createDemoApi();
+const demoLink = new ApolloLink(
+	(operation) =>
+		new Observable((observer) => {
+			const timer = setTimeout(() => {
+				try {
+					observer.next({ data: demoApi.resolve(operation.operationName, operation.variables) });
+					observer.complete();
+				} catch (error) {
+					observer.error(error);
+				}
+			}, 150);
+			return () => clearTimeout(timer);
+		}),
+);
+
+const link = ApolloLink.from([errorLink, isDemoApi ? demoLink : httpLink]);
 
 const client = new ApolloClient({
 	link: link,

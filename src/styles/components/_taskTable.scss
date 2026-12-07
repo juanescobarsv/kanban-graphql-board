@@ -1,0 +1,52 @@
+@use "@/styles/variables";
+
+.task-table-wrapper {
+	overflow: auto;
+	max-height: 100%;
+	border-radius: variables.$border-radius-lg;
+	background-color: variables.$color-neutral-4;
+}
+
+.task-table {
+	width: 100%;
+	border-collapse: collapse;
+	color: variables.$color-neutral-1;
+	font-size: 15px;
+
+	th,
+	td {
+		padding: variables.$space-sm;
+		text-align: left;
+		border-bottom: 1px solid variables.$color-neutral-3;
+		white-space: nowrap;
+	}
+
+	thead th {
+		position: sticky;
+		top: 0;
+		background-color: variables.$color-neutral-4;
+		color: variables.$color-neutral-2;
+		font-size: 13px;
+		letter-spacing: 0.5px;
+		text-transform: uppercase;
+	}
+
+	tbody th {
+		font-weight: variables.$font-weight-normal;
+	}
+
+	&__name {
+		background: none;
+		border: none;
+		padding: 0;
+		color: inherit;
+		font: inherit;
+		font-weight: variables.$font-weight-bold;
+		cursor: pointer;
+		text-align: left;
+
+		&:hover {
+			color: variables.$color-primary-4;
+		}
+	}
+}

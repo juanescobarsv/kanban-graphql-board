@@ -1,14 +1,14 @@
 # Kanban GraphQL Board
 
-> A task board (React 19, TypeScript, Vite, Apollo Client 3) over a GraphQL API: five status columns, search and filters, create, edit and delete tasks, drag and drop between columns. Version 1.1.1 (2026-12-07). Repo (public): https://github.com/juanescobarsv/kanban-graphql-board. Live page: https://task-manager-app-lilac-delta.vercel.app (the original GraphQL API no longer exists, so the page runs on a built-in demo API with synthetic sample tasks held in the browser)./kanban-graphql-board
+> A task board (React 19, TypeScript, Vite, Apollo Client 3) over a GraphQL API: five status columns, search and filters, create, edit and delete tasks, drag and drop between columns, a table view, and a light and dark theme. Version 1.2.0 (2026-12-07). Repo (public): https://github.com/juanescobarsv/kanban-graphql-board. Live page: https://task-manager-app-lilac-delta.vercel.app (the original GraphQL API no longer exists, so the page runs on a built-in demo API with synthetic sample tasks held in the browser)./kanban-graphql-board
 Portfolio with all projects: https://juanescobar.vercel.app
 
 ## Stack
 TypeScript 5.8 strict, React 19.1, Vite 6.4, Apollo Client 3.13, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI (dialog, popover), react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm. Not used: server-side rendering, a database, AI features.
 
 ## Results (measured 2026-12-07)
-- 58 unit and component tests; coverage on files with logic: 90.5% lines, 87.1% functions, 82.8% branches (floor 80%).
-- 5 Playwright e2e tests on production builds (4 with the API intercepted, 1 against the demo build).
+- 65 unit and component tests; coverage on files with logic: 90.6% lines, 88.9% functions, 82.1% branches (floor 80%).
+- 6 Playwright e2e tests on production builds (4 with the API intercepted, 2 against the demo build).
 
 ## Key docs
 - [README](README.md)

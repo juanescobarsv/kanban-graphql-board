@@ -47,3 +47,9 @@ README corrections found against the code:
 
 ## v1.1.1: demo API is the default (2026-12-07)
 - The Vercel project still carried `VITE_GRAPHQL_API_URI` for the dead API, which switched v1.1.0 back to the HTTP link. The HTTP link now needs `VITE_LIVE_API=true` as well, so the deployed page uses the demo API whatever the stale variable says.
+
+## v1.2.0: views, theme and placeholder hints (2026-12-07)
+- Sidebar links except Dashboard are disabled and show a "Placeholder" tooltip on hover and keyboard focus (`aria-disabled`, `role="tooltip"` linked by `aria-describedby`). Card counters carry a title saying the value is a placeholder.
+- The board and table icons now switch between the column board and a sortable-by-status table (`TaskTable`), both using the same search and filters.
+- The notification bell became a theme toggle. The neutral colors are CSS variables (`:root` dark, `:root[data-theme="light"]`), stored in localStorage as `kanban-theme`.
+- Banner text names the Ravn challenge. `scripts/demo-gif.mjs` sets `VITE_LIVE_API=true` for its intercepted API. Tests: 65 unit, 6 e2e.

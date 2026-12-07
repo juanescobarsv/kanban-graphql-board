@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import MenuIcon from "./SidebarMenuIcon";
 import Avatar from "../ui-elements/Avatar";
 import UserProfilePopover from "./UserProfile";
+import ThemeToggle from "./ThemeToggle";
 import { onActivateKey } from "../../utils/a11y";
 
 interface TopBarProps {
@@ -37,10 +38,6 @@ const TopBar = ({ onSearchChange }: TopBarProps) => {
 		onSearchChange("");
 	};
 
-	const handleNotificationClick = () => {
-		console.warn("Notification icon clicked!");
-	};
-
 	const handleUserProfilePopoverOpenChange = (open: boolean) => {
 		setIsUserProfilePopoverOpen(open);
 	};
@@ -74,16 +71,7 @@ const TopBar = ({ onSearchChange }: TopBarProps) => {
 							<MenuIcon iconName='close' />
 						</div>
 					)}
-					<div
-						onClick={handleNotificationClick}
-						onKeyDown={onActivateKey(handleNotificationClick)}
-						className='notification-icon'
-						role='button'
-						tabIndex={0}
-						aria-label='Notifications'
-					>
-						<MenuIcon iconName='notification' />
-					</div>
+					<ThemeToggle />
 					<UserProfilePopover
 						isOpen={isUserProfilePopoverOpen}
 						onOpenChange={handleUserProfilePopoverOpenChange}

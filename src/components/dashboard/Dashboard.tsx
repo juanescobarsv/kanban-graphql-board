@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import CardsColumn from "./CardsColumn";
+import TaskTable from "./TaskTable";
 import type { CardProps } from "./Cards";
 import { useTasksQuery } from "../../graphql/generated/graphql";
 import type { Task, TasksQuery, FilterTaskInput, Status } from "../../graphql/generated/graphql";
@@ -24,9 +25,10 @@ import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 interface DashboardProps {
 	onEditTask: (task: Task) => void;
 	filterInput?: FilterTaskInput;
+	view?: "board" | "table";
 }
 
-const Dashboard = ({ onEditTask, filterInput = {} }: DashboardProps) => {
+const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardProps) => {
 	const { name: nameFilter, ...apiFilterInput } = filterInput;
 
 	const { loading, error, data, refetch } = useTasksQuery({
@@ -202,6 +204,10 @@ const Dashboard = ({ onEditTask, filterInput = {} }: DashboardProps) => {
 				</button>
 			</div>
 		);
+	}
+
+	if (view === "table") {
+		return <TaskTable tasks={filteredTasks} onEditTask={onEditTask} />;
 	}
 
 	// Define the desired order of columns to render

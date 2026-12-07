@@ -5,7 +5,7 @@ test("the deployed build shows a working board on built-in sample data", async (
 	page.on("requestfailed", (request) => failed.push(request.url()));
 
 	await page.goto("/");
-	await expect(page.getByRole("note")).toContainText("the original GraphQL API is gone");
+	await expect(page.getByRole("note")).toContainText("the original Ravn GraphQL API is gone");
 	await expect(page.getByText(/Error loading tasks/)).toHaveCount(0);
 
 	const todo = page.locator(".cards-column", { has: page.getByRole("heading", { name: /^TODO/ }) });
@@ -26,4 +26,26 @@ test("the deployed build shows a working board on built-in sample data", async (
 	expect(failed, "the demo build must not depend on any network request").toEqual(
 		failed.filter((url) => !/robohash|placehold/.test(url)),
 	);
+});
+
+test("table view, light theme and placeholder tooltips work", async ({ page }) => {
+	await page.goto("/");
+	await expect(page.getByText("Set up the CI pipeline")).toBeVisible();
+
+	await page.getByRole("button", { name: "Table view" }).click();
+	const table = page.getByRole("table");
+	await expect(table.getByRole("button", { name: "Set up the CI pipeline" })).toBeVisible();
+	await expect(page.locator(".cards-column")).toHaveCount(0);
+	await page.getByRole("button", { name: "Board view" }).click();
+	await expect(page.locator(".cards-column").first()).toBeVisible();
+
+	await page.getByRole("button", { name: "Switch to light theme" }).click();
+	await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+	await page.reload();
+	await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+	const calendar = page.getByRole("button", { name: /CALENDAR/ });
+	await calendar.hover();
+	await expect(page.getByRole("tooltip").filter({ hasText: "Placeholder" }).first()).toBeVisible();
+	await expect(calendar).toHaveAttribute("aria-disabled", "true");
 });

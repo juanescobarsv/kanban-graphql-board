@@ -15,7 +15,7 @@
 		height: 8px;
 	}
 	&::-webkit-scrollbar-thumb {
-		background-color: rgba(variables.$color-neutral-2, 0.3);
+		background-color: color-mix(in srgb, variables.$color-neutral-2 30%, transparent);
 		border-radius: 4px;
 	}
 	&::-webkit-scrollbar-track {
@@ -24,7 +24,7 @@
 
 	// For Firefox browser
 	scrollbar-width: thin;
-	scrollbar-color: rgba(variables.$color-neutral-2, 0.3) transparent;
+	scrollbar-color: color-mix(in srgb, variables.$color-neutral-2 30%, transparent) transparent;
 
 	// --- Media Queries ---
 

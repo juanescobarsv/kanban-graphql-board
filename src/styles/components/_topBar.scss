@@ -55,7 +55,7 @@
 		@include mixins.flex-center;
 		gap: variables.$space-md;
 
-		.notification-icon {
+		.theme-toggle {
 			width: 24px;
 			height: 24px;
 			color: variables.$color-neutral-2;

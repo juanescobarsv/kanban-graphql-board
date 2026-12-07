@@ -15,7 +15,7 @@
 
 	// Default button style (e.g., neutral background)
 	background-color: variables.$color-primary-4;
-	color: variables.$color-neutral-1;
+	color: variables.$color-on-accent;
 
 	&:hover {
 		filter: brightness(1.1); // Slightly brighten on hover
@@ -112,7 +112,7 @@
 	svg {
 		width: 24px;
 		height: 24px;
-		fill: variables.$color-neutral-1;
+		fill: variables.$color-on-accent;
 	}
 }
 

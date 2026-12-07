@@ -4,6 +4,8 @@
 
 ![Demo: the board loads with its status columns, the search box narrows the cards to one task, then a new task is created in a modal and appears in the TODO column](docs/demo.gif)
 
+> **Portfolio:** this is one of ten projects. Case studies, architecture diagrams and proof for all of them: https://juanescobar.vercel.app
+
 ## At a glance
 Plain-text facts for people and for automated readers.
 - **What it is:** a single-page task board (React, TypeScript, Apollo Client) that reads and writes tasks through a GraphQL API.
@@ -104,6 +106,7 @@ Without an API, the tests still run: `npm test`, `npm run test:coverage`, `npx p
 
 ## Author
 **Juan Escobar**
+- Portfolio: https://juanescobar.vercel.app
 - GitHub: https://github.com/juanescobarSV
 - LinkedIn: https://www.linkedin.com/in/juanescobarsv/
 - Other projects (all public):

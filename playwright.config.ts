@@ -21,7 +21,7 @@ export default defineConfig({
 	],
 	webServer: [
 		{
-			command: `npx vite build --outDir dist-demo && npx vite preview --outDir dist-demo --host 127.0.0.1 --port ${DEMO_PORT} --strictPort`,
+			command: `VITE_LIVE_API= npx vite build --outDir dist-demo && npx vite preview --outDir dist-demo --host 127.0.0.1 --port ${DEMO_PORT} --strictPort`,
 			url: `http://127.0.0.1:${DEMO_PORT}`,
 			reuseExistingServer: !process.env.CI,
 			timeout: 180_000,
@@ -32,7 +32,7 @@ export default defineConfig({
 			url: `http://127.0.0.1:${PORT}`,
 			reuseExistingServer: !process.env.CI,
 			timeout: 180_000,
-			env: { VITE_GRAPHQL_API_URI: "http://api.test.invalid/graphql" },
+			env: { VITE_LIVE_API: "true", VITE_GRAPHQL_API_URI: "http://api.test.invalid/graphql" },
 		},
 	],
 });

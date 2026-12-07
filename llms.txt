@@ -1,6 +1,6 @@
 # Kanban GraphQL Board
 
-> A task board (React 19, TypeScript, Vite, Apollo Client 3) over a GraphQL API: five status columns, search and filters, create, edit and delete tasks, drag and drop between columns. Version 1.1.0 (2026-12-07). Repo (public): https://github.com/juanescobarsv/kanban-graphql-board. Live page: https://task-manager-app-lilac-delta.vercel.app (the original GraphQL API no longer exists, so the page runs on a built-in demo API with synthetic sample tasks held in the browser)./kanban-graphql-board
+> A task board (React 19, TypeScript, Vite, Apollo Client 3) over a GraphQL API: five status columns, search and filters, create, edit and delete tasks, drag and drop between columns. Version 1.1.1 (2026-12-07). Repo (public): https://github.com/juanescobarsv/kanban-graphql-board. Live page: https://task-manager-app-lilac-delta.vercel.app (the original GraphQL API no longer exists, so the page runs on a built-in demo API with synthetic sample tasks held in the browser)./kanban-graphql-board
 Portfolio with all projects: https://juanescobar.vercel.app
 
 ## Stack

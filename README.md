@@ -13,9 +13,9 @@ Plain-text facts for people and for automated readers.
 - **Key capabilities:** five status columns; name search and a filter panel (name, due date, owner, status, tags, points); create, edit and delete tasks; drag and drop between and within columns; loading and error states.
 - **Tech stack:** TypeScript 5.8 (strict), React 19.1, Vite 6.4, Apollo Client 3.13, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI, react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm.
 - **Results (measured 2026-12-07):** 58 unit and component tests; 90.5% line coverage on the files with logic (floor 80%); 5 Playwright e2e tests on the production build (4 against an intercepted API, 1 against the deployed demo build); reproduce with `npm run test:coverage` and `npm run test:e2e`.
-- **Status and version:** v1.1.0, 2026-12-07. Not an AI project: no model calls, retrieval or evals.
+- **Status and version:** v1.1.1, 2026-12-07. Not an AI project: no model calls, retrieval or evals.
 - **CI:** GitHub Actions was unavailable at release time; release gated by local checks on 2026-12-02.
-- **Data:** with `VITE_GRAPHQL_API_URI` set the app shows whatever that GraphQL API returns; without it (the deployed page) it uses the in-browser demo API in `src/services/demoApi.ts` with synthetic sample tasks. Tests never call a live API.
+- **Data:** by default (the deployed page) the app uses the in-browser demo API in `src/services/demoApi.ts` with synthetic sample tasks. With `VITE_LIVE_API=true` and `VITE_GRAPHQL_API_URI` set it shows whatever that GraphQL API returns. Tests never call a live API.
 - **Where to look:** [Decisions](docs/decisions.md) · [Build log](docs/build-log.md)
 
 ## Contents
@@ -37,7 +37,7 @@ The written trail of every merged pull request is in [docs/pr-history.md](docs/p
 - Drag cards between columns or reorder within one (keyboard and pointer).
 - Keyboard-operable icon buttons with accessible names; loading and error messages announced as live regions.
 - Error boundary and 404 page.
-- Built-in demo API: with no API URL configured, an Apollo link answers the six operations from sample data in memory, so the deployed page works without a server.
+- Built-in demo API: unless `VITE_LIVE_API=true`, an Apollo link answers the six operations from sample data in memory, so the deployed page works without a server.
 
 ## Screenshots
 ![The board: BACKLOG, TODO, IN PROGRESS and DONE columns with task cards showing points, due date, tags and assignee, next to the sidebar](docs/screenshots/board.png)
@@ -78,21 +78,20 @@ The board query runs once per filter set; name search is applied on the client, 
 | Eval results, latency, cost | not applicable (no AI features, no server) |
 | Lighthouse | not measured |
 
-CI is defined in `.github/workflows/ci.yml` (lint, format, typecheck, coverage, build, e2e). The numbers above are from local runs on 2026-12-07 (v1.1.0).
+CI is defined in `.github/workflows/ci.yml` (lint, format, typecheck, coverage, build, e2e). The numbers above are from local runs on 2026-12-07 (v1.1.1).
 
 ## Built with agents
 Polished on 2026-12-02 in an unattended run: an orchestrator agent wrote the changes, a separate `code-reviewer` agent reviewed each PR and posted a verdict, and each PR merged only after local lint, typecheck, tests, build and e2e passed. Reviews caught a test that could not fail and a fix with no test; both were fixed before merge. Details in [docs/build-log.md](docs/build-log.md).
 
 ## Run locally
-Requires Node 20 or newer and a GraphQL API that implements the schema in `src/graphql/generated/graphql.ts`.
+Requires Node 20 or newer. No API is needed: the board runs on built-in sample data. To use your own GraphQL API (any server that implements the schema in `src/graphql/generated/graphql.ts`), copy `.env.example` to `.env`, set `VITE_LIVE_API=true` and `VITE_GRAPHQL_API_URI`.
 ```bash
 git clone https://github.com/juanescobarsv/kanban-graphql-board.git
 cd kanban-graphql-board
 npm ci
-cp .env.example .env     # set VITE_GRAPHQL_API_URI to your API
 npm run dev              # http://localhost:5173
 ```
-Or serve the production build with Docker (nginx on port 8080; set `VITE_GRAPHQL_API_URI` in your shell to point at your API, default `http://localhost:4000/graphql`):
+Or serve the production build with Docker (nginx on port 8080, on sample data; set `VITE_LIVE_API=true` and `VITE_GRAPHQL_API_URI` in your shell to use your own API):
 ```bash
 docker compose up --build   # http://localhost:8080
 ```

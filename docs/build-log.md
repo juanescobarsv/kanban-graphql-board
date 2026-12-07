@@ -39,3 +39,8 @@ README corrections found against the code:
 - The remaining best-practices item is console errors caused by the missing challenge API, not source maps. A source-map fix would conflict with the code-splitting PR in `vite.config.ts`, so it is a follow-up after that PR merges.
 - Measuring note: the Playwright build bakes in a fake API URL; run a plain build before Lighthouse or best practices reads 79 instead of 96.
 - Gates, local only (GitHub Actions is billing-blocked): typecheck, lint, unit tests, build, e2e.
+
+## v1.1.0: demo API for the deployed page (2026-12-07)
+- The deployed page showed "Error loading tasks: Failed to fetch" because the challenge's GraphQL API is gone.
+- With no `VITE_GRAPHQL_API_URI`, `src/services/apolloClient.ts` now uses an Apollo link backed by `src/services/demoApi.ts`: sample users and tasks in memory, filters, create, update and delete. A banner says the data is built in. With the variable set, the HTTP link is used as before.
+- Tests: 4 unit tests for the demo API; a second Playwright project runs `e2e/demo.spec.ts` against a build with no API URL (board, search, create, no failed requests).

@@ -30,6 +30,16 @@
 		overflow: hidden;
 	}
 
+	.demo-note {
+		margin: 0 0 variables.$space-md;
+		padding: variables.$space-sm variables.$space-md;
+		border: 1px solid variables.$color-neutral-4-1;
+		border-radius: 8px;
+		background-color: variables.$color-neutral-4;
+		color: variables.$color-neutral-1;
+		font-size: 0.875rem;
+	}
+
 	.main-content__header {
 		display: flex;
 		justify-content: space-between;

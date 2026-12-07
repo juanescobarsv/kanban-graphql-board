@@ -1,6 +1,6 @@
 # Kanban GraphQL Board: a task board over a GraphQL API
 
-> Public repository. Live page: https://task-manager-app-lilac-delta.vercel.app (public). The challenge's original GraphQL API no longer exists, so the live page shows the app's graceful error state, not live data. The GIF and screenshots below are captured from the production build with the API intercepted (synthetic data).
+> Public repository. Live page: https://task-manager-app-lilac-delta.vercel.app (public). The challenge's original GraphQL API no longer exists, so the deployed page runs on a built-in demo API: sample tasks held in your browser, with search, filters, create, edit and delete all working until you reload. The GIF and screenshots below are captured from the production build with the API intercepted (synthetic data).
 
 ![Demo: the board loads with its status columns, the search box narrows the cards to one task, then a new task is created in a modal and appears in the TODO column](docs/demo.gif)
 
@@ -12,10 +12,10 @@ Plain-text facts for people and for automated readers.
 - **Problem it solves:** browsing, filtering and editing a team's tasks by status in one view, with the data layer kept behind typed GraphQL operations.
 - **Key capabilities:** five status columns; name search and a filter panel (name, due date, owner, status, tags, points); create, edit and delete tasks; drag and drop between and within columns; loading and error states.
 - **Tech stack:** TypeScript 5.8 (strict), React 19.1, Vite 6.4, Apollo Client 3.13, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI, react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm.
-- **Results (measured 2026-12-02):** 54 unit and component tests; 90.7% line coverage on the files with logic (floor 80%); 3 Playwright e2e tests on the production build; reproduce with `npm run test:coverage` and `npm run test:e2e`.
-- **Status and version:** v1.0.0, 2026-12-02. Not an AI project: no model calls, retrieval or evals.
+- **Results (measured 2026-12-07):** 58 unit and component tests; 90.5% line coverage on the files with logic (floor 80%); 5 Playwright e2e tests on the production build (4 against an intercepted API, 1 against the deployed demo build); reproduce with `npm run test:coverage` and `npm run test:e2e`.
+- **Status and version:** v1.1.0, 2026-12-07. Not an AI project: no model calls, retrieval or evals.
 - **CI:** GitHub Actions was unavailable at release time; release gated by local checks on 2026-12-02.
-- **Data:** the app shows whatever the configured GraphQL API returns; all tests use synthetic fixtures and never call a live API.
+- **Data:** with `VITE_GRAPHQL_API_URI` set the app shows whatever that GraphQL API returns; without it (the deployed page) it uses the in-browser demo API in `src/services/demoApi.ts` with synthetic sample tasks. Tests never call a live API.
 - **Where to look:** [Decisions](docs/decisions.md) · [Build log](docs/build-log.md)
 
 ## Contents
@@ -37,6 +37,7 @@ The written trail of every merged pull request is in [docs/pr-history.md](docs/p
 - Drag cards between columns or reorder within one (keyboard and pointer).
 - Keyboard-operable icon buttons with accessible names; loading and error messages announced as live regions.
 - Error boundary and 404 page.
+- Built-in demo API: with no API URL configured, an Apollo link answers the six operations from sample data in memory, so the deployed page works without a server.
 
 ## Screenshots
 ![The board: BACKLOG, TODO, IN PROGRESS and DONE columns with task cards showing points, due date, tags and assignee, next to the sidebar](docs/screenshots/board.png)
@@ -71,13 +72,13 @@ The board query runs once per filter set; name search is applied on the client, 
 ## Quality
 | Metric | Value (from real runs, 2026-12-02) |
 |---|---|
-| Tests / coverage | 54 tests; lines 90.7%, statements 90.7%, functions 88.0%, branches 82.8% on files with logic (`npm run test:coverage`) |
-| End to end | 3 Playwright tests on the production build, API intercepted (`npm run test:e2e`) |
+| Tests / coverage | 58 tests; lines 90.5%, statements 90.4%, functions 87.1%, branches 82.8% on files with logic (`npm run test:coverage`) |
+| End to end | 5 Playwright tests on production builds: 4 with the API intercepted, 1 against the demo build that visitors see (`npm run test:e2e`) |
 | Lint / types | ESLint `--max-warnings 0`, `tsc -b` strict: both clean |
 | Eval results, latency, cost | not applicable (no AI features, no server) |
 | Lighthouse | not measured |
 
-CI is defined in `.github/workflows/ci.yml` (lint, format, typecheck, coverage, build, e2e). The numbers above are from local runs on 2026-12-02.
+CI is defined in `.github/workflows/ci.yml` (lint, format, typecheck, coverage, build, e2e). The numbers above are from local runs on 2026-12-07 (v1.1.0).
 
 ## Built with agents
 Polished on 2026-12-02 in an unattended run: an orchestrator agent wrote the changes, a separate `code-reviewer` agent reviewed each PR and posted a verdict, and each PR merged only after local lint, typecheck, tests, build and e2e passed. Reviews caught a test that could not fail and a fix with no test; both were fixed before merge. Details in [docs/build-log.md](docs/build-log.md).

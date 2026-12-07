@@ -4,6 +4,7 @@ import TopBar from "./sidebar-topbar/TopBar";
 import Icons from "./ui-elements/Icon";
 import { SwitchButton, AddButton } from "./ui-elements/Button";
 import type { Task, FilterTaskInput } from "../graphql/generated/graphql";
+import { isDemoApi } from "../services/apolloClient";
 const LazyDashboard = React.lazy(() => import("./dashboard/Dashboard"));
 const LazyTaskFormModal = React.lazy(() => import("./modals-popovers/NewTask"));
 const LazyFilterPanel = React.lazy(() => import("./modals-popovers/FilterPanel"));
@@ -67,6 +68,12 @@ const AppLayout = () => {
 			</div>
 
 			<div className='main-content'>
+				{isDemoApi && (
+					<p className='demo-note' role='note'>
+						Demo data: the original GraphQL API is gone, so this board runs on built-in sample data
+						in your browser. Your changes last until you reload.
+					</p>
+				)}
 				<div className='main-content__header'>
 					<TopBar onSearchChange={handleSearchChange} />
 				</div>

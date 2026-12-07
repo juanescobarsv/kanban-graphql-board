@@ -44,3 +44,6 @@ README corrections found against the code:
 - The deployed page showed "Error loading tasks: Failed to fetch" because the challenge's GraphQL API is gone.
 - With no `VITE_GRAPHQL_API_URI`, `src/services/apolloClient.ts` now uses an Apollo link backed by `src/services/demoApi.ts`: sample users and tasks in memory, filters, create, update and delete. A banner says the data is built in. With the variable set, the HTTP link is used as before.
 - Tests: 4 unit tests for the demo API; a second Playwright project runs `e2e/demo.spec.ts` against a build with no API URL (board, search, create, no failed requests).
+
+## v1.1.1: demo API is the default (2026-12-07)
+- The Vercel project still carried `VITE_GRAPHQL_API_URI` for the dead API, which switched v1.1.0 back to the HTTP link. The HTTP link now needs `VITE_LIVE_API=true` as well, so the deployed page uses the demo API whatever the stale variable says.

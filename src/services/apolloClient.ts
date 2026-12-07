@@ -3,15 +3,19 @@ import { onError } from "@apollo/client/link/error";
 import { createDemoApi } from "./demoApi";
 
 interface ImportMetaEnv {
+	readonly VITE_LIVE_API?: string;
 	readonly VITE_GRAPHQL_API_URI?: string;
 	readonly VITE_AUTH_TOKEN?: string;
 }
 
 const env = import.meta.env as ImportMetaEnv;
 
-/** With no API URL configured the board runs on the in-browser demo API (the original API is gone). */
-export const isDemoApi = !env.VITE_GRAPHQL_API_URI;
-const GRAPHQL_API_URI: string = env.VITE_GRAPHQL_API_URI ?? "";
+/**
+ * The original API is gone, so the board runs on the in-browser demo API by default. Set
+ * VITE_LIVE_API=true (and VITE_GRAPHQL_API_URI) to talk to a real GraphQL server instead.
+ */
+export const isDemoApi: boolean = env.VITE_LIVE_API !== "true";
+const GRAPHQL_API_URI: string = env.VITE_GRAPHQL_API_URI ?? "http://localhost:4000/graphql";
 const AUTH_TOKEN: string | undefined = env.VITE_AUTH_TOKEN;
 
 const httpLink = new HttpLink({

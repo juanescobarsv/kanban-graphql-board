@@ -3,7 +3,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+ARG VITE_LIVE_API=false
 ARG VITE_GRAPHQL_API_URI=http://localhost:4000/graphql
+ENV VITE_LIVE_API=$VITE_LIVE_API
 ENV VITE_GRAPHQL_API_URI=$VITE_GRAPHQL_API_URI
 RUN npm run build
 

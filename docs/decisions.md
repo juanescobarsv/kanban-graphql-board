@@ -14,3 +14,6 @@ Component tests use `MockedProvider` with the generated documents; the Playwrigh
 
 ## ADR-005: Drag needs 5px of movement
 Without an activation constraint the drag sensor swallowed the click on a card's menu button. `PointerSensor` now uses `distance: 5`.
+
+## ADR-006: A drop saves one task
+A drop sends one update mutation with the new status and a `position` halfway between the new neighbours (the schema types it as a float). The board sorts by `position`. Rejected: renumbering the column, which needs one mutation per card. Known limit: tasks that share the same position cannot be separated by a midpoint, so an API that returns ties needs a renumbering step.

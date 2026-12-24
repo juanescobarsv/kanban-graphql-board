@@ -1,30 +1,35 @@
-// Regenerate docs/demo.gif and docs/screenshots/*.png from the production build.
-// The GraphQL API and all third-party hosts are intercepted (see e2e/mockApi.ts), so the capture is deterministic.
+// Regenerate docs/demo.gif and docs/screenshots/*.png from the demo build, the same one visitors see.
+// Nothing is intercepted: tasks come from src/services/demoApi.ts and avatars from robohash.org.
 import { spawn, execSync } from "node:child_process";
 import { writeFileSync, statSync, mkdirSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import gifenc from "gifenc";
 import pngjs from "pngjs";
-import { mockApi } from "../e2e/mockApi.ts";
 
 const { GIFEncoder, quantize, applyPalette } = gifenc;
 const { PNG } = pngjs;
-const PORT = 4174;
+const PORT = Number(process.env.DEMO_PORT ?? 4174);
 const W = 1560;
 const H = 700;
 const MAX_BYTES = 3 * 1024 * 1024;
 
-execSync("npm run build", {
+execSync("npx vite build --outDir dist-demo", {
 	stdio: "inherit",
-	env: {
-		...process.env,
-		VITE_LIVE_API: "true",
-		VITE_GRAPHQL_API_URI: "http://api.test.invalid/graphql",
-	},
+	env: { ...process.env, VITE_LIVE_API: "" },
 });
 const server = spawn(
 	"npx",
-	["vite", "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"],
+	[
+		"vite",
+		"preview",
+		"--outDir",
+		"dist-demo",
+		"--host",
+		"127.0.0.1",
+		"--port",
+		String(PORT),
+		"--strictPort",
+	],
 	{ stdio: "ignore" },
 );
 
@@ -45,9 +50,9 @@ try {
 	await waitForServer();
 	const browser = await chromium.launch();
 	const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-	const api = await mockApi(page);
 	await page.goto(`http://127.0.0.1:${PORT}/`);
-	await page.getByRole("heading", { name: "TODO (01)" }).waitFor();
+	await page.getByRole("heading", { name: "TODO (02)" }).waitFor();
+	await page.waitForLoadState("networkidle");
 	await page.addStyleTag({ content: "*{caret-color:transparent!important}" });
 
 	const snap = async (delay, file) => {
@@ -64,26 +69,39 @@ try {
 	await search.pressSequentially("fl", { delay: 30 });
 	await snap(500);
 	await search.pressSequentially("aky", { delay: 30 });
-	await page.getByText("Set up CI pipeline").waitFor({ state: "detached" });
+	await page.getByText("Set up the CI pipeline").waitFor({ state: "detached" });
 	await snap(1300);
 	await search.fill("");
-	await page.getByText("Set up CI pipeline").waitFor();
+	await page.getByText("Set up the CI pipeline").waitFor();
 	await snap(500);
+
+	const card = page.locator(".cards-column .card", { hasText: "Set up the CI pipeline" });
+	const target = page.locator(".cards-column .card", { hasText: "Fix flaky sync test" });
+	const from = await card.boundingBox();
+	const to = await target.boundingBox();
+	const grab = { x: 60, y: 40 };
+	await page.mouse.move(from.x + grab.x, from.y + grab.y);
+	await page.mouse.down();
+	await page.mouse.move((from.x + to.x) / 2 + grab.x, from.y + grab.y - 20, { steps: 10 });
+	await page.waitForTimeout(100);
+	await snap(700);
+	await page.mouse.move(to.x + grab.x, to.y + grab.y - 20, { steps: 10 });
+	await page.mouse.up();
+	await page.getByRole("heading", { name: "IN PROGRESS (03)" }).waitFor();
+	await page.waitForTimeout(300);
+	await snap(1300);
+
 	await page.getByRole("button", { name: "Add task" }).click();
 	const dialog = page.getByRole("dialog");
 	await dialog.waitFor();
 	await page.waitForTimeout(300);
 	await snap(700);
-	await dialog
-		.getByPlaceholder("Task name")
-		.pressSequentially("Write the release notes", { delay: 10 });
+	await dialog.getByPlaceholder("Task name").pressSequentially("Try the demo board", { delay: 10 });
 	await snap(1400, "docs/screenshots/new-task.png");
 	await dialog.getByRole("button", { name: "Create" }).click();
-	await page.locator(".card__title", { hasText: "Write the release notes" }).waitFor();
+	await page.locator(".card__title", { hasText: "Try the demo board" }).waitFor();
 	await page.waitForTimeout(500);
-	await snap(2000);
-	if (api.blocked.length)
-		throw new Error(`unexpected external requests: ${api.blocked.join(", ")}`);
+	await snap(1800);
 	await browser.close();
 } finally {
 	server.kill();

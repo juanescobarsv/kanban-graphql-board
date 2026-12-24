@@ -53,3 +53,12 @@ README corrections found against the code:
 - The board and table icons now switch between the column board and a sortable-by-status table (`TaskTable`), both using the same search and filters.
 - The notification bell became a theme toggle. The neutral colors are CSS variables (`:root` dark, `:root[data-theme="light"]`), stored in localStorage as `kanban-theme`.
 - Banner text names the Ravn challenge. `scripts/demo-gif.mjs` sets `VITE_LIVE_API=true` for its intercepted API. Tests: 65 unit, 6 e2e.
+
+## Audit fixes (2026-12-24)
+- Drag and drop was broken in the real app: `SortableContext` had no `id`, so a dropped card got the status "Sortable-6" and vanished. The unit tests passed because they built the drop events by hand. Moves now work, are saved with the update mutation and roll back if the API fails. A drag overlay keeps the card under the pointer over other columns.
+- Enter on a card's menu button started a keyboard drag instead of opening the menu. Fixed.
+- With a filter on, create, edit and delete did not update the visible list. They now refetch the active query, and changing a filter always reads the API.
+- New `e2e/demo-changes.spec.ts`: real pointer and keyboard drags, changes under a filter, and the phone layout, on the demo build. The four drag and menu tests and the filter test failed before the fixes.
+- The invented attachment, subtask and comment counts are gone from the cards. Phones show one column at a time and no placeholder links.
+- Removed three unused dependencies; react-router 7.6 to 7.18 (production advisories: 2 high to 0). `vercel.json` sends unknown URLs to the app's 404 page.
+- Tests: 68 unit, 12 e2e.

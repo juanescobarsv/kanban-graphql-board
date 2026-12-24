@@ -4,9 +4,10 @@ import {
 	formatDueDateForCard,
 	getPointEstimateEnum,
 	getTagColors,
-	moveTask,
+	placeTask,
 } from "./taskHelpers";
 import { task } from "../test/fixtures";
+import type { Status } from "../graphql/generated/graphql";
 
 describe("point estimates", () => {
 	it.each([
@@ -66,28 +67,48 @@ describe("formatDueDateForCard", () => {
 	});
 });
 
-describe("moveTask", () => {
+describe("placeTask", () => {
 	const a = task(1, { status: "TODO" });
 	const b = task(2, { status: "TODO" });
-	const c = task(3, { status: "DONE" });
+	const c = task(3, { status: "TODO" });
+	const d = task(4, { status: "DONE" });
+	const all = [a, b, c, d];
+	/** Column order after the drop, by id. */
+	const orderAfter = (id: string, overId: string, status: Status, below = false) => {
+		const place = placeTask(all, id, overId, status, below);
+		return all
+			.map((t) => (t.id === id ? { ...t, ...place } : t))
+			.filter((t) => t.status === status)
+			.sort((x, y) => x.position - y.position)
+			.map((t) => t.id);
+	};
 
-	it("changes status when dropped on another column, leaving others untouched", () => {
-		const out = moveTask([a, b, c], "t1", "DONE", "TODO", "DONE");
-		expect(out?.map((t) => [t.id, t.status])).toEqual([
-			["t1", "DONE"],
-			["t2", "TODO"],
-			["t3", "DONE"],
-		]);
-		expect(a.status).toBe("TODO"); // input not mutated
+	it("drops into another column above or below the card under it", () => {
+		expect(orderAfter("t4", "t2", "TODO")).toEqual(["t1", "t4", "t2", "t3"]);
+		expect(orderAfter("t4", "t2", "TODO", true)).toEqual(["t1", "t2", "t4", "t3"]);
+		expect(orderAfter("t4", "t1", "TODO")).toEqual(["t4", "t1", "t2", "t3"]);
+		expect(orderAfter("t4", "t3", "TODO", true)).toEqual(["t1", "t2", "t3", "t4"]);
 	});
 
-	it("reorders within a column, keeping other columns", () => {
-		const out = moveTask([a, b, c], "t1", "t2", "TODO", "TODO");
-		expect(out?.map((t) => t.id)).toEqual(["t3", "t2", "t1"]);
+	it("drops on a column at its end, or keeps the position when the column is empty", () => {
+		expect(orderAfter("t1", "DONE", "DONE")).toEqual(["t4", "t1"]);
+		expect(orderAfter("t1", "TODO", "TODO")).toEqual(["t2", "t3", "t1"]);
+		expect(placeTask(all, "t1", "BACKLOG", "BACKLOG", false)).toEqual({
+			status: "BACKLOG",
+			position: 1,
+		});
+	});
+
+	it("reorders within a column in both directions", () => {
+		expect(orderAfter("t1", "t2", "TODO")).toEqual(["t2", "t1", "t3"]);
+		expect(orderAfter("t1", "t3", "TODO")).toEqual(["t2", "t3", "t1"]);
+		expect(orderAfter("t3", "t1", "TODO")).toEqual(["t3", "t1", "t2"]);
 	});
 
 	it("returns null when nothing changes", () => {
-		expect(moveTask([a, b], "t1", "t1", "TODO", "TODO")).toBeNull();
-		expect(moveTask([a, b], "t1", "missing", "TODO", "TODO")).toBeNull();
+		expect(placeTask(all, "t1", "t1", "TODO", false)).toBeNull();
+		expect(placeTask(all, "t3", "TODO", "TODO", false)).toBeNull();
+		expect(placeTask(all, "t1", "missing", "TODO", false)).toBeNull();
+		expect(placeTask(all, "missing", "t1", "TODO", false)).toBeNull();
 	});
 });

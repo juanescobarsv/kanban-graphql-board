@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MockedProvider, type MockedResponse } from "@apollo/client/testing";
 import Dashboard from "./Dashboard";
-import { TasksDocument, type FilterTaskInput } from "../../graphql/generated/graphql";
+import {
+	DeleteTaskDocument,
+	TasksDocument,
+	type FilterTaskInput,
+} from "../../graphql/generated/graphql";
 import { task } from "../../test/fixtures";
 
 const tasksMock = (
@@ -67,7 +71,7 @@ describe("Dashboard", () => {
 			},
 		]);
 		expect(await screen.findByText(/Error loading tasks: network down/)).toBeInTheDocument();
-		expect(screen.getByText(/no longer online/)).toBeInTheDocument();
+		expect(screen.getByText(/Check that the GraphQL API/)).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
 	});
 
@@ -95,5 +99,27 @@ describe("Dashboard", () => {
 		fireEvent.click(edit);
 		expect(onEditTask).toHaveBeenCalledTimes(1);
 		expect(onEditTask.mock.calls[0]?.[0]).toMatchObject({ id: "t1", name: "Edit me" });
+	});
+
+	it("removes a deleted card while a filter is active", async () => {
+		vi.spyOn(window, "confirm").mockReturnValue(true);
+		const doomed = task(1, { name: "Doomed" });
+		const kept = task(2, { name: "Kept" });
+		renderDashboard(
+			[
+				tasksMock([doomed, kept], { status: "TODO" }),
+				{
+					request: { query: DeleteTaskDocument, variables: { input: { id: "t1" } } },
+					result: { data: { deleteTask: doomed } },
+				},
+				tasksMock([kept], { status: "TODO" }),
+			],
+			{ filterInput: { status: "TODO" } },
+		);
+		await screen.findByText("Doomed");
+		fireEvent.click(screen.getAllByRole("button", { name: "More options for task" })[0]);
+		fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+		await waitFor(() => expect(screen.queryByText("Doomed")).not.toBeInTheDocument());
+		expect(screen.getByText("Kept")).toBeInTheDocument();
 	});
 });

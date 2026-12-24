@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import MenuIcon from "../sidebar-topbar/SidebarMenuIcon";
 import Tags from "../ui-elements/Tag";
 import Avatar from "../ui-elements/Avatar";
@@ -14,15 +15,13 @@ export interface CardProps {
 	tags: Array<{ text: string; backgroundColor: string; textColor: string }>;
 	avatarName: string;
 	avatarText: string;
-	attachmentCount: number;
-	subtaskCount: number;
-	commentCount: number;
 	className?: string;
 	taskData: Task;
 	onEditTask: (task: Task) => void;
 }
 
-const Cards = ({
+/** What a card shows, shared by the sortable card and the copy that follows the pointer in a drag. */
+export const CardContent = ({
 	id,
 	title,
 	points,
@@ -30,57 +29,9 @@ const Cards = ({
 	tags,
 	avatarName,
 	avatarText,
-	attachmentCount,
-	subtaskCount,
-	commentCount,
-	className,
 	taskData,
 	onEditTask,
 }: CardProps) => {
-	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-		id: id,
-	});
-
-	const style = {
-		transform: CSS.Transform.toString(transform),
-		transition,
-		opacity: isDragging ? 0.5 : 1, // Make card semi-transparent when dragging
-		zIndex: isDragging ? 100 : "auto", // Bring dragged card to front
-		// Adjust for potential default padding/margin issues if items jump
-		// For vertical lists, this usually isn't an issue.
-	};
-
-	const cardClasses = ["card"];
-	if (className) {
-		cardClasses.push(className);
-	}
-
-	const InfoItem = ({
-		count,
-		iconName,
-		kind,
-	}: {
-		count: number;
-		iconName: string;
-		kind: string;
-	}) => (
-		<div className='info-item' title={`Placeholder value: the API has no ${kind} data`}>
-			<span className='info-item__number'>{count}</span>
-			<span className='info-item__icon'>
-				<MenuIcon iconName={iconName} />
-			</span>
-		</div>
-	);
-
-	const handleEditTask = () => {
-		console.warn(`Edit task: ${title} (ID: ${id})`);
-		onEditTask(taskData);
-	};
-
-	const handleDeleteTask = () => {
-		console.warn(`Attempting to delete task: ${title} (ID: ${id})`);
-	};
-
 	const getDateTagColors = (
 		dueDate: Date | null | undefined,
 	): { backgroundColor: string; textColor?: string } => {
@@ -133,22 +84,11 @@ const Cards = ({
 	const dateTagColors = getDateTagColors(taskData.dueDate);
 
 	return (
-		<div
-			ref={setNodeRef}
-			style={style}
-			{...attributes}
-			{...listeners}
-			className={cardClasses.join(" ")}
-		>
+		<>
 			{/* Section 1: Title */}
 			<div className='card__section-1'>
 				<h3 className='card__title'>{title}</h3>
-				<CardsMore
-					taskId={id}
-					taskData={taskData}
-					onEditClick={handleEditTask}
-					onDeleteClick={handleDeleteTask}
-				>
+				<CardsMore taskId={id} taskData={taskData} onEditClick={onEditTask}>
 					<button className='more-icon-button' aria-label='More options for task'>
 						<MenuIcon iconName='more_X' />
 					</button>
@@ -178,15 +118,54 @@ const Cards = ({
 				))}
 			</div>
 
-			{/* Section 4: Avatar and Info Icons */}
+			{/* Section 4: Assignee */}
 			<div className='card__section-4'>
-				<Avatar avatarName={avatarName} size='s' text={avatarText} />{" "}
-				<div className='card__info-items'>
-					<InfoItem count={attachmentCount} iconName='attachment' kind='attachment' />
-					<InfoItem count={subtaskCount} iconName='node' kind='subtask' />
-					<InfoItem count={commentCount} iconName='chat' kind='comment' />
-				</div>
+				<Avatar avatarName={avatarName} size='s' text={avatarText} />
 			</div>
+		</>
+	);
+};
+
+const Cards = (props: CardProps) => {
+	const {
+		attributes,
+		listeners,
+		setNodeRef,
+		setActivatorNodeRef,
+		transform,
+		transition,
+		isDragging,
+	} = useSortable({ id: props.id });
+
+	// Naming the card as the activator keeps Enter and Space on its menu button from starting a drag.
+	const setCardRef = useCallback(
+		(node: HTMLElement | null) => {
+			setNodeRef(node);
+			setActivatorNodeRef(node);
+		},
+		[setNodeRef, setActivatorNodeRef],
+	);
+
+	const style = {
+		transform: CSS.Transform.toString(transform),
+		transition,
+		opacity: isDragging ? 0.5 : 1, // Make card semi-transparent when dragging
+	};
+
+	const cardClasses = ["card"];
+	if (props.className) {
+		cardClasses.push(props.className);
+	}
+
+	return (
+		<div
+			ref={setCardRef}
+			style={style}
+			{...attributes}
+			{...listeners}
+			className={cardClasses.join(" ")}
+		>
+			<CardContent {...props} />
 		</div>
 	);
 };

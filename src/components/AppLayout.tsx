@@ -36,7 +36,6 @@ const AppLayout = () => {
 
 	const handleApplyFilters = (filters: FilterTaskInput) => {
 		setCurrentFilters(filters);
-		console.warn("Applied Filters:", filters);
 	};
 
 	const handleEditTask = (task: Task) => {

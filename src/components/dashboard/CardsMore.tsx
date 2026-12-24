@@ -3,27 +3,24 @@ import React, { useState } from "react";
 import Icons from "../ui-elements/Icon";
 import { useMutation } from "@apollo/client";
 import { DELETE_TASK_MUTATION } from "../../graphql/mutations";
-import { GET_TASKS_LIST } from "../../graphql/queries";
 import type { Task } from "../../graphql/generated/graphql";
 import { toast } from "react-toastify";
 
 interface CardsMoreProps {
 	children: React.ReactNode;
 	onEditClick: (task: Task) => void;
-	onDeleteClick?: () => void;
 	taskId: string;
 	taskData: Task;
 }
 
-const CardsMore = ({ children, onEditClick, onDeleteClick, taskId, taskData }: CardsMoreProps) => {
+const CardsMore = ({ children, onEditClick, taskId, taskData }: CardsMoreProps) => {
 	const [isOpen, setIsOpen] = useState(false);
 
 	const [deleteTask, { loading: deletingTask, error: deleteTaskError }] = useMutation(
 		DELETE_TASK_MUTATION,
 		{
-			refetchQueries: [{ query: GET_TASKS_LIST, variables: { input: {} } }],
+			refetchQueries: ["Tasks"],
 			onCompleted: () => {
-				console.warn(`Task with ID ${taskId} deleted successfully.`);
 				toast.success(`Task with ${taskData.name} deleted successfully.`);
 			},
 			onError: (error) => {
@@ -48,7 +45,6 @@ const CardsMore = ({ children, onEditClick, onDeleteClick, taskId, taskData }: C
 		try {
 			await deleteTask({ variables: { input: { id: taskId } } });
 			setIsOpen(false);
-			onDeleteClick?.();
 		} catch (error: unknown) {
 			let errorMessage = "An unexpected error occurred.";
 			if (error instanceof Error) {

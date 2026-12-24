@@ -41,6 +41,7 @@ const CardsColumn = ({ title, cards, className, onEditTask, columnId }: CardsCol
 			</h2>
 			<div className='cards-column__list'>
 				<SortableContext
+					id={columnId}
 					items={cards.map((card) => card.id)}
 					strategy={verticalListSortingStrategy}
 				>

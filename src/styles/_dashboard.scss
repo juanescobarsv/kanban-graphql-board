@@ -30,7 +30,9 @@
 
 	// Mobile (sm breakpoint: 640px and up)
 	@include mixins.sm {
-		padding: variables.$space-sm;
+		padding: variables.$space-sm 0;
+		gap: variables.$space-md;
+		scroll-snap-type: x proximity;
 	}
 }
 

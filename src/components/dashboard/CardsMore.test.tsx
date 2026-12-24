@@ -12,16 +12,15 @@ const t = task(1, { name: "Doomed" });
 
 const setup = (mocks: MockedResponse[]) => {
 	const onEditClick = vi.fn();
-	const onDeleteClick = vi.fn();
 	render(
 		<MockedProvider mocks={mocks}>
-			<CardsMore taskId='t1' taskData={t} onEditClick={onEditClick} onDeleteClick={onDeleteClick}>
+			<CardsMore taskId='t1' taskData={t} onEditClick={onEditClick}>
 				<button>menu</button>
 			</CardsMore>
 		</MockedProvider>,
 	);
 	fireEvent.click(screen.getByText("menu"));
-	return { onEditClick, onDeleteClick };
+	return { onEditClick };
 };
 
 const deleteMock = (over: Partial<MockedResponse> = {}): MockedResponse => ({
@@ -39,19 +38,19 @@ describe("CardsMore", () => {
 
 	it("deletes after confirmation and toasts", async () => {
 		vi.spyOn(window, "confirm").mockReturnValue(true);
-		const { onDeleteClick } = setup([deleteMock()]);
+		setup([deleteMock()]);
 		fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
-		await waitFor(() => expect(onDeleteClick).toHaveBeenCalled());
-		expect(toast.success).toHaveBeenCalledWith("Task with Doomed deleted successfully.");
+		await waitFor(() =>
+			expect(toast.success).toHaveBeenCalledWith("Task with Doomed deleted successfully."),
+		);
 	});
 
 	it("does nothing when the user cancels the confirmation", async () => {
 		vi.spyOn(window, "confirm").mockReturnValue(false);
-		const { onDeleteClick } = setup([deleteMock()]);
+		setup([deleteMock()]);
 		fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
 		expect(window.confirm).toHaveBeenCalled();
 		await new Promise((r) => setTimeout(r, 50)); // let a (wrongly) started delete finish
-		expect(onDeleteClick).not.toHaveBeenCalled();
 		expect(toast.success).not.toHaveBeenCalled();
 	});
 

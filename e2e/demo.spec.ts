@@ -23,9 +23,11 @@ test("the deployed build shows a working board on built-in sample data", async (
 	await dialog.getByRole("button", { name: "Create" }).click();
 	await expect(todo.getByText("Try the demo board")).toBeVisible();
 
-	expect(failed, "the demo build must not depend on any network request").toEqual(
+	// Avatars are the only third-party requests; the board must work when they fail.
+	expect(
 		failed.filter((url) => !/robohash|placehold/.test(url)),
-	);
+		"the demo build must not depend on any other network request",
+	).toEqual([]);
 });
 
 test("table view, light theme and placeholder tooltips work", async ({ page }) => {

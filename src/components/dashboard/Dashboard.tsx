@@ -1,18 +1,20 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useMemo, useCallback, useState } from "react";
+import { toast } from "react-toastify";
 import CardsColumn from "./CardsColumn";
 import TaskTable from "./TaskTable";
-import type { CardProps } from "./Cards";
-import { useTasksQuery } from "../../graphql/generated/graphql";
+import { CardContent, type CardProps } from "./Cards";
+import { useTasksQuery, useUpdateTaskMutation } from "../../graphql/generated/graphql";
 import type { Task, TasksQuery, FilterTaskInput, Status } from "../../graphql/generated/graphql";
 import {
 	convertPointEstimateToNumber,
 	getTagColors,
 	formatDueDateForCard,
-	moveTask,
+	placeTask,
 } from "../../utils/taskHelpers";
 
 import {
 	DndContext,
+	DragOverlay,
 	closestCorners,
 	KeyboardSensor,
 	PointerSensor,
@@ -35,12 +37,23 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 		variables: {
 			input: apiFilterInput,
 		},
+		// Lists cached for other filters go stale after every create, edit, move or delete.
+		// The first read and every filter change go to the API; after that the cache drives the board.
+		fetchPolicy: "network-only",
+		nextFetchPolicy: "cache-first",
 	});
 
-	// --- START: React Hook declarations (MUST be at the top level) ---
+	const [updateTask] = useUpdateTaskMutation({
+		refetchQueries: ["Tasks"],
+		onError: (error) => {
+			toast.error(`Failed to move task: ${error.message}`);
+		},
+	});
 
-	// Local state for tasks to handle drag-and-drop updates immediately in the UI
-	const [tasks, setTasks] = useState<Task[]>([]);
+	const tasks: Task[] = useMemo(
+		() => [...(data?.tasks ?? [])].sort((a, b) => a.position - b.position),
+		[data?.tasks],
+	);
 
 	// Helper function to transform a Task object into CardProps for the Cards component
 	// Using useCallback to memoize this function as it's passed to useMemo for groupedTasks
@@ -57,16 +70,10 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 					text: tag.toString().replace("_", " ").toUpperCase(),
 					...getTagColors(tag),
 				})),
-				// IMPORTANT: Using avatarNameForRoboHash to match the Cards.tsx prop
-				avatarName: assignedAvatarText, // Use avatarNameForRoboHash
+				avatarName: assignedAvatarText,
 				avatarText: assignedAvatarText,
 				taskData: task,
 				onEditTask: onEditTask,
-
-				// These counts are not in the current API schema, using placeholders:
-				attachmentCount: 0,
-				subtaskCount: 5,
-				commentCount: 3,
 			};
 		},
 		[onEditTask],
@@ -80,66 +87,35 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 		}),
 	);
 
-	// Main drag end handler function
+	const [draggedId, setDraggedId] = useState<string | null>(null);
+
 	const handleDragEnd = useCallback(
-		(event: DragEndEvent) => {
-			const { active, over } = event;
+		({ active, over }: DragEndEvent) => {
+			setDraggedId(null);
+			if (!over) return;
 
-			// If no active or over element, do nothing
-			if (!active || !over) return;
+			// A card reports its column as the sortable container; a column is its own drop target.
+			const overData = over.data.current as { sortable?: { containerId: Status } } | undefined;
+			const status = overData?.sortable?.containerId ?? (over.id as Status);
 
-			const activeId = String(active.id); // ID of the task being dragged
-			const overId = String(over.id); // ID of the element being dragged over
+			const dropped = active.rect.current.translated;
+			const belowOver =
+				!!dropped && dropped.top + dropped.height / 2 > over.rect.top + over.rect.height / 2;
 
-			// Define the expected structure for Dnd-Kit's custom data
-			interface DndItemData {
-				sortable?: {
-					containerId: Status; // The ID of the column (Status enum)
-					index: number;
-					items: string[];
-				};
-			}
+			const task = tasks.find((t) => t.id === active.id);
+			const place = placeTask(tasks, String(active.id), String(over.id), status, belowOver);
+			if (!task || !place) return;
 
-			// Type assert the active and over data for safer property access
-			const activeData = active.data.current as DndItemData | undefined;
-			const overData = over.data.current as DndItemData | undefined;
-
-			// Determine the source column ID from the active item's data
-			const activeColumnId: Status | undefined = activeData?.sortable?.containerId;
-			// Determine the target column ID: it's either the containerId of the over item
-			// or the ID of the over element itself (if dropping directly onto a column)
-			let targetColumnId: Status | undefined;
-			if (overData?.sortable?.containerId) {
-				targetColumnId = overData.sortable.containerId;
-			} else {
-				targetColumnId = typeof over.id === "string" ? (over.id as Status) : undefined;
-			}
-
-			// Critical check: ensure both active and target columns are valid
-			if (!activeColumnId || !targetColumnId) {
-				console.error("Missing column ID for drag operation. Active or Over data incomplete.");
-				return;
-			}
-
-			// Find the task object that was dragged from the local state
-			const draggedTask: Task | undefined = tasks.find((task: Task) => task.id === activeId);
-
-			if (!draggedTask) {
-				console.error(`Dragged task with ID ${activeId} not found in state.`);
-				return;
-			}
-
-			const moved = moveTask(tasks, activeId, overId, activeColumnId, targetColumnId);
-			if (moved) {
-				setTasks(moved);
-				console.warn(`Task ${draggedTask.name} moved to ${targetColumnId}`);
-				// TODO: persist status/position changes with the update mutation
-			}
+			// The optimistic response moves the card at once; Apollo rolls it back if the API fails.
+			void updateTask({
+				variables: { input: { id: task.id, ...place } },
+				optimisticResponse: { updateTask: { ...task, ...place } },
+			});
 		},
-		[tasks], // Dependency array for useCallback: tasks state is needed for correct array manipulation
+		[tasks, updateTask],
 	);
 
-	// Client-side filtering for task name, derived from the local 'tasks' state
+	// Client-side filtering for task name, over the loaded tasks
 	// Use useMemo to re-calculate only when 'tasks' or 'nameFilter' changes
 	const filteredTasks: Task[] = useMemo(() => {
 		if (nameFilter) {
@@ -171,15 +147,6 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 		return initialGroups;
 	}, [filteredTasks, transformTaskToCardProps]); // Re-memoize if filteredTasks or transform logic changes
 
-	// --- END: React Hook declarations ---
-
-	// Update local tasks state when the Apollo query data changes
-	useEffect(() => {
-		if (data?.tasks) {
-			setTasks(data.tasks);
-		}
-	}, [data?.tasks]);
-
 	// Handle loading and error states for the main query
 	if (loading) {
 		return (
@@ -195,9 +162,8 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 			<div className='dashboard error-message' role='alert'>
 				<p>Error loading tasks: {(error as Error).message}</p>
 				<p>
-					This board was built against a training API that is no longer online, so a live deployment
-					cannot load tasks. The tests and the demo capture in the README show the board working
-					against a mocked API.
+					Check that the GraphQL API at <code>VITE_GRAPHQL_API_URI</code> is running. Without{" "}
+					<code>VITE_LIVE_API=true</code> the board uses built-in sample data and needs no API.
 				</p>
 				<button type='button' onClick={() => void refetch()}>
 					Try again
@@ -210,6 +176,8 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 		return <TaskTable tasks={filteredTasks} onEditTask={onEditTask} />;
 	}
 
+	const draggedTask = tasks.find((task) => task.id === draggedId);
+
 	// Define the desired order of columns to render
 	const columnOrder: Status[] = ["BACKLOG", "TODO", "IN_PROGRESS", "DONE", "CANCELLED"];
 
@@ -218,9 +186,9 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 		<DndContext
 			sensors={sensors}
 			collisionDetection={closestCorners}
-			onDragEnd={(event) => {
-				void handleDragEnd(event);
-			}}
+			onDragStart={({ active }) => setDraggedId(String(active.id))}
+			onDragCancel={() => setDraggedId(null)}
+			onDragEnd={handleDragEnd}
 		>
 			<div className='dashboard'>
 				{columnOrder.map((status) => (
@@ -233,6 +201,14 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 					/>
 				))}
 			</div>
+			{/* Without an overlay a card snaps back while it is over another column. */}
+			<DragOverlay dropAnimation={null}>
+				{draggedTask && (
+					<div className='card'>
+						<CardContent {...transformTaskToCardProps(draggedTask)} />
+					</div>
+				)}
+			</DragOverlay>
 		</DndContext>
 	);
 };

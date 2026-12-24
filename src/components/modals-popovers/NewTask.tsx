@@ -8,7 +8,6 @@ import TagPopover from "./NewTaskTag";
 import DatePopover from "./NewTaskDate";
 import { useMutation } from "@apollo/client";
 import { CREATE_TASK_MUTATION, UPDATE_TASK_MUTATION } from "../../graphql/mutations";
-import { GET_TASKS_LIST } from "../../graphql/queries";
 import { toast } from "react-toastify";
 import {
 	getPointEstimateEnum,
@@ -58,7 +57,7 @@ const TaskFormModal = ({ isOpen, onClose, taskToEdit }: TaskModalProps) => {
 	// Apollo Mutations
 	const [createTask, { loading: creatingTask, error: createTaskError }] =
 		useMutation<CreateTaskMutation>(CREATE_TASK_MUTATION, {
-			refetchQueries: [{ query: GET_TASKS_LIST, variables: { input: {} } }],
+			refetchQueries: ["Tasks"],
 			onCompleted: (_data) => {
 				handleClear();
 				onClose();
@@ -71,11 +70,10 @@ const TaskFormModal = ({ isOpen, onClose, taskToEdit }: TaskModalProps) => {
 
 	const [updateTask, { loading: updatingTask, error: updateTaskError }] =
 		useMutation<UpdateTaskMutation>(UPDATE_TASK_MUTATION, {
-			refetchQueries: [{ query: GET_TASKS_LIST, variables: { input: {} } }],
+			refetchQueries: ["Tasks"],
 			onCompleted: (data) => {
 				handleClear();
 				onClose();
-				console.warn("Successfully updated task:", data.updateTask);
 				toast.success(`Task ${data.updateTask.name} updated successfully!`);
 			},
 			onError: (error) => {

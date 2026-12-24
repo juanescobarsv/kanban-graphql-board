@@ -1,4 +1,3 @@
-import { arrayMove } from "@dnd-kit/sortable";
 import type { PointEstimate, Status, Task, TaskTag } from "../graphql/generated/graphql";
 
 // Helper functions for PointsEstimate
@@ -103,23 +102,36 @@ export const formatDueDateForCard = (dueDate: Date | null | undefined): string =
 };
 
 /**
- * Pure result of dropping a task: a new column changes its status, the same column reorders it.
- * Returns null when nothing changes.
+ * Where a dropped task ends up. `tasks` must be sorted by position. Only the dropped task changes:
+ * its new position lies between its new neighbours. Returns null when the drop changes nothing.
  */
-export const moveTask = (
+export const placeTask = (
 	tasks: Task[],
 	activeId: string,
 	overId: string,
-	activeColumnId: Status,
-	targetColumnId: Status,
-): Task[] | null => {
-	if (activeColumnId !== targetColumnId) {
-		return tasks.map((t) => (t.id === activeId ? { ...t, status: targetColumnId } : t));
-	}
-	const column = tasks.filter((t) => t.status === activeColumnId);
-	const oldIndex = column.findIndex((t) => t.id === activeId);
-	const newIndex = column.findIndex((t) => t.id === overId);
-	if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return null;
-	const outside = tasks.filter((t) => t.status !== activeColumnId);
-	return [...outside, ...arrayMove(column, oldIndex, newIndex)];
+	status: Status,
+	belowOver: boolean,
+): Pick<Task, "status" | "position"> | null => {
+	const dropped = tasks.find((t) => t.id === activeId);
+	if (!dropped) return null;
+
+	const column = tasks.filter((t) => t.status === status);
+	const others = column.filter((t) => t.id !== activeId);
+	const from = column.indexOf(dropped);
+	const over = column.findIndex((t) => t.id === overId);
+
+	let index: number;
+	if (overId === status) index = others.length;
+	else if (over === -1) return null;
+	else if (from === -1) index = belowOver ? over + 1 : over;
+	else index = over;
+	if (index === from) return null;
+
+	const before = others[index - 1]?.position;
+	const after = others[index]?.position;
+	let position = dropped.position;
+	if (before !== undefined && after !== undefined) position = (before + after) / 2;
+	else if (before !== undefined) position = before + 1;
+	else if (after !== undefined) position = after - 1;
+	return { status, position };
 };

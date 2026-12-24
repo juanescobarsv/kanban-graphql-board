@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4173;
-const DEMO_PORT = 4174;
+// E2E_PORT moves both preview servers when 4173 and 4174 are taken.
+const PORT = Number(process.env.E2E_PORT ?? 4173);
+const DEMO_PORT = PORT + 1;
 
 export default defineConfig({
 	testDir: "./e2e",
@@ -11,11 +12,11 @@ export default defineConfig({
 	reporter: [["list"]],
 	use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "retain-on-failure" },
 	projects: [
-		{ name: "chromium", testIgnore: /demo\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+		{ name: "chromium", testIgnore: /demo.*\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
 		{
 			// The build a visitor sees: no API URL, so the board runs on the in-browser demo API.
 			name: "demo",
-			testMatch: /demo\.spec\.ts/,
+			testMatch: /demo.*\.spec\.ts/,
 			use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${DEMO_PORT}` },
 		},
 	],

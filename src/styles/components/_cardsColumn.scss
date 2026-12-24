@@ -1,4 +1,5 @@
 @use "@/styles/variables";
+@use "@/styles/mixins";
 
 .cards-column {
 	display: flex;
@@ -6,6 +7,12 @@
 	width: 320px;
 	flex-shrink: 0;
 	gap: variables.$space-sm;
+
+	// On a phone one column fills most of the width and the next one shows at the edge.
+	@include mixins.sm {
+		width: 78vw;
+		scroll-snap-align: start;
+	}
 
 	&__title {
 		font-size: 18px;

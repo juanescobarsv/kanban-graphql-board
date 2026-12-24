@@ -104,6 +104,13 @@
 .sidebar-item--placeholder {
 	cursor: not-allowed;
 
+	// A phone has no room for links that do nothing.
+	.sidebar__nav & {
+		@include mixins.sm {
+			display: none;
+		}
+	}
+
 	&:hover .sidebar-item__tip,
 	&:focus-visible .sidebar-item__tip {
 		opacity: 1;
@@ -182,6 +189,8 @@
 
 	// Mobile (sm breakpoint: 640px and up)
 	@include mixins.sm {
+		padding-right: variables.$space-sm;
+
 		svg {
 			display: none;
 		}

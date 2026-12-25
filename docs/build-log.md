@@ -79,3 +79,12 @@ README corrections found against the code:
 - Radix dialog, popover and visually-hidden move together. With only the dialog updated, npm installed two copies of the Radix dismissable layer and the popovers inside the task form could not be clicked in the unit tests.
 - Apollo Client 3.14 deprecates `connectToDevTools`; the client uses `devtools.enabled`.
 - Left for a separate change: Apollo Client 4, graphql 17, graphql-codegen 8, Vite 8, ESLint 10, Sass 2, react-datepicker 9.
+
+## Accessibility fixes (2026-12-24)
+- A card was one big button with two more buttons inside. It is now a list item with a drag handle; the pointer can still drag the whole card, the keyboard uses the handle.
+- Closing the task form or the filter panel dropped focus to the page body: Radix returns focus to its own trigger, and these dialogs open from state. `AppLayout` now remembers the opener. Deleting a card moves focus to its column heading.
+- Due-date tags have dark text (white on green was 2.1:1). Tag text and accent-coloured text have their own shade per theme, and buttons with white text use a slightly darker red.
+- The search field shows focus, every popover has a name, avatars are no longer Tab stops, and the board has a `<main>` landmark and an h1. The profile picture is a real button; Enter did nothing on it before.
+- `/robots.txt` is a text file instead of the app. Avatars are requested at 96 px instead of full size, and a failed fallback image is no longer requested again and again.
+- `e2e/demo-a11y.spec.ts` runs axe on eleven states in both themes at two widths, and walks the dialogs by keyboard. All nine tests failed before the fixes. One rule is ignored on react-datepicker day cells, whose names come from the library.
+- Tests: 71 unit, 28 e2e. Not tested: screen readers, Safari and Firefox. The six placeholder sidebar links stay Tab stops, because their tooltip says that they do nothing.

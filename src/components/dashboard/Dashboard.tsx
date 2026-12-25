@@ -225,7 +225,7 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 			{/* Without an overlay a card snaps back while it is over another column. */}
 			<DragOverlay dropAnimation={null}>
 				{draggedTask && (
-					<div className='card'>
+					<div className='card' inert>
 						<CardContent {...transformTaskToCardProps(draggedTask)} />
 					</div>
 				)}

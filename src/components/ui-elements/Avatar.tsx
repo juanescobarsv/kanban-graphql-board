@@ -9,7 +9,7 @@ interface AvatarProps {
 	className?: string;
 }
 
-const Avatar = ({ avatarName, size = "m", text, className, ...rest }: AvatarProps) => {
+const Avatar = ({ avatarName, size = "m", text, className }: AvatarProps) => {
 	const avatarClasses = ["avatar"];
 	avatarClasses.push(`avatar--size-${size}`);
 
@@ -33,20 +33,22 @@ const Avatar = ({ avatarName, size = "m", text, className, ...rest }: AvatarProp
 	}
 
 	const finalImageUrl: string =
-		(avatarName ? `https://robohash.org/${encodeURIComponent(avatarName)}.png?set=set3` : "") ||
-		`https://placehold.co/${pixelSize}x${pixelSize}/cccccc/000000?text=User`;
+		(avatarName
+			? `https://robohash.org/${encodeURIComponent(avatarName)}.png?set=set3&size=96x96`
+			: "") || `https://placehold.co/${pixelSize}x${pixelSize}/cccccc/000000?text=User`;
 
 	// Fallback image in case the provided src fails to load
 	const handleError = (e: React.SyntheticEvent<HTMLImageElement, Event>): void => {
-		e.currentTarget.src = `https://placehold.co/${pixelSize}x${pixelSize}/cccccc/000000?text=User`;
-		e.currentTarget.alt = "Fallback User Avatar";
+		const fallback = `https://placehold.co/${pixelSize}x${pixelSize}/cccccc/000000?text=User`;
+		// Setting it again after it failed too would retry forever.
+		if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
 	};
 
 	return (
-		<div className='avatar-wrapper' role='button' tabIndex={0} {...rest}>
+		<div className='avatar-wrapper'>
 			<img
 				src={finalImageUrl}
-				alt={text ? `${text}'s avatar` : "User Avatar"}
+				alt={text ? "" : "User Avatar"}
 				className={avatarClasses.join(" ")}
 				onError={handleError}
 			/>

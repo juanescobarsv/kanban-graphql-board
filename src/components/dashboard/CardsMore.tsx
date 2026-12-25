@@ -1,5 +1,5 @@
 import * as Popover from "@radix-ui/react-popover";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Icons from "../ui-elements/Icon";
 import { useMutation } from "@apollo/client";
 import { DELETE_TASK_MUTATION } from "../../graphql/mutations";
@@ -15,6 +15,8 @@ interface CardsMoreProps {
 
 const CardsMore = ({ children, onEditClick, taskId, taskData }: CardsMoreProps) => {
 	const [isOpen, setIsOpen] = useState(false);
+	const triggerRef = useRef<HTMLButtonElement>(null);
+	const isDeletedRef = useRef(false);
 
 	const [deleteTask, { loading: deletingTask, error: deleteTaskError }] = useMutation(
 		DELETE_TASK_MUTATION,
@@ -30,6 +32,8 @@ const CardsMore = ({ children, onEditClick, taskId, taskData }: CardsMoreProps) 
 	);
 
 	const handleEdit = () => {
+		// The Edit button is about to go away; the edit dialog returns focus to what has it now.
+		triggerRef.current?.focus();
 		onEditClick(taskData);
 		setIsOpen(false);
 	};
@@ -43,7 +47,8 @@ const CardsMore = ({ children, onEditClick, taskId, taskData }: CardsMoreProps) 
 		}
 
 		try {
-			await deleteTask({ variables: { input: { id: taskId } } });
+			const result = await deleteTask({ variables: { input: { id: taskId } } });
+			isDeletedRef.current = Boolean(result.data);
 			setIsOpen(false);
 		} catch (error: unknown) {
 			let errorMessage = "An unexpected error occurred.";
@@ -60,9 +65,25 @@ const CardsMore = ({ children, onEditClick, taskId, taskData }: CardsMoreProps) 
 
 	return (
 		<Popover.Root open={isOpen} onOpenChange={setIsOpen}>
-			<Popover.Trigger asChild>{children}</Popover.Trigger>
+			<Popover.Trigger asChild ref={triggerRef}>
+				{children}
+			</Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Content className='cards-more-popover-content' sideOffset={5} align='end'>
+				<Popover.Content
+					aria-label='Task options'
+					className='cards-more-popover-content'
+					sideOffset={5}
+					align='end'
+					onCloseAutoFocus={(event) => {
+						if (!isDeletedRef.current) return;
+						// The card goes away with its menu button, so focus moves to the column heading.
+						event.preventDefault();
+						triggerRef.current
+							?.closest(".cards-column")
+							?.querySelector<HTMLElement>(".cards-column__title")
+							?.focus();
+					}}
+				>
 					<button className='popover-option' onClick={handleEdit} disabled={deletingTask}>
 						<Icons name='pencil' />
 						<span>Edit</span>

@@ -39,6 +39,10 @@
 		outline: none;
 		transition: border-color 0.2s ease;
 
+		&:focus {
+			border-color: variables.$color-primary-4;
+		}
+
 		&::placeholder {
 			color: variables.$color-neutral-2;
 		}
@@ -70,7 +74,7 @@
 
 			&:hover {
 				background-color: variables.$color-neutral-5;
-				color: variables.$color-primary-4;
+				color: variables.$color-accent-text;
 			}
 
 			svg {
@@ -124,13 +128,13 @@
 				background-color: transparent;
 
 				&:hover {
-					color: variables.$color-primary-4;
+					color: variables.$color-accent-text;
 				}
 			}
 
 			&--create {
-				background-color: variables.$color-primary-4;
-				color: variables.$color-neutral-1;
+				background-color: variables.$color-accent-fill;
+				color: variables.$color-on-accent;
 
 				&:hover:enabled {
 					filter: brightness(1.2);

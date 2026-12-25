@@ -33,7 +33,7 @@
 			@extend .text-body-xl;
 			line-height: 22px;
 			letter-spacing: 0.25px;
-			color: variables.$color-neutral-2;
+			color: variables.$color-neutral-1;
 			font-weight: variables.$font-weight-normal;
 		}
 	}
@@ -70,12 +70,12 @@
 
 		&:hover {
 			background-color: variables.$color-neutral-5;
-			color: variables.$color-primary-4;
+			color: variables.$color-accent-text;
 		}
 
 		&--selected {
 			background-color: variables.$color-neutral-5;
-			color: variables.$color-primary-4;
+			color: variables.$color-accent-text;
 		}
 
 		svg {
@@ -99,12 +99,15 @@
 		padding: variables.$space-xs;
 		background-color: transparent;
 		border: none;
-		color: variables.$color-neutral-2;
+		color: variables.$color-neutral-1;
 		font-size: 20px;
-		outline: none;
+
+		&:focus {
+			outline: 1px solid variables.$color-primary-4;
+		}
 
 		&::placeholder {
-			color: variables.$color-neutral-2;
+			color: variables.$color-neutral-1;
 		}
 	}
 
@@ -129,7 +132,7 @@
 
 		&--selected {
 			background-color: variables.$color-neutral-5;
-			color: variables.$color-primary-4;
+			color: variables.$color-accent-text;
 		}
 
 		.avatar {
@@ -149,7 +152,7 @@
 		font-size: 14px;
 
 		&--error {
-			color: variables.$color-primary-4;
+			color: variables.$color-accent-text;
 		}
 	}
 
@@ -186,12 +189,15 @@
 		padding: variables.$space-xs;
 		background-color: transparent;
 		border: none;
-		color: variables.$color-neutral-2;
+		color: variables.$color-neutral-1;
 		font-size: 20px;
-		outline: none;
+
+		&:focus {
+			outline: 1px solid variables.$color-primary-4;
+		}
 
 		&::placeholder {
-			color: variables.$color-neutral-2;
+			color: variables.$color-neutral-1;
 		}
 	}
 
@@ -238,7 +244,7 @@
 
 		&--selected {
 			background-color: variables.$color-neutral-5;
-			color: variables.$color-primary-4;
+			color: variables.$color-accent-text;
 		}
 
 		// Styles for the Icons component within .tag-item
@@ -263,7 +269,7 @@
 		font-size: 14px;
 
 		&--error {
-			color: variables.$color-primary-4;
+			color: variables.$color-accent-text;
 		}
 	}
 
@@ -275,7 +281,7 @@
 		margin-top: variables.$space-xs;
 
 		.create-tag-button {
-			@include mixins.button-styles(variables.$color-primary-4, variables.$color-on-accent);
+			@include mixins.button-styles(variables.$color-accent-fill, variables.$color-on-accent);
 			padding: variables.$space-xs variables.$space-md;
 			font-size: 14px;
 		}
@@ -387,10 +393,10 @@
 			}
 
 			&--year-previous {
-				margin-left: 20px;
+				margin-left: 28px;
 			}
 			&--year-next {
-				margin-left: 190px;
+				margin-left: 182px;
 			}
 		}
 	}
@@ -436,12 +442,12 @@
 
 		&:hover {
 			background-color: variables.$color-neutral-4;
-			color: variables.$color-primary-4;
+			color: variables.$color-accent-text;
 		}
 
 		&--selected {
-			background-color: variables.$color-primary-4;
-			color: variables.$color-neutral-1;
+			background-color: variables.$color-accent-fill;
+			color: variables.$color-on-accent;
 			font-weight: variables.$font-weight-bold;
 			border-color: variables.$color-primary-4;
 			border-radius: variables.$border-radius-md;
@@ -451,12 +457,11 @@
 			font-weight: variables.$font-weight-bold;
 			border-color: variables.$color-primary-4;
 			background-color: transparent;
-			color: variables.$color-primary-4;
+			color: variables.$color-accent-text;
 		}
 
 		&--outside-month {
 			color: variables.$color-neutral-2;
-			opacity: 0.7;
 			pointer-events: none;
 		}
 
@@ -471,7 +476,7 @@
 	}
 
 	.react-datepicker__today-button {
-		color: variables.$color-primary-4;
+		color: variables.$color-accent-text;
 		background-color: variables.$color-neutral-5;
 		font-size: 14px;
 		font-weight: variables.$font-weight-bold;
@@ -504,5 +509,5 @@
 	color: variables.$color-neutral-1;
 	font-weight: bold;
 	@include mixins.flex-center;
-	color: variables.$color-primary-4;
+	color: variables.$color-accent-text;
 }

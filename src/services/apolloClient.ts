@@ -80,7 +80,7 @@ const client = new ApolloClient({
 			Query: { fields: { tasks: { merge: false } } },
 		},
 	}),
-	connectToDevTools: true,
+	devtools: { enabled: true },
 });
 
 export default client;

@@ -13,7 +13,7 @@ Plain-text facts for people and for automated readers.
 - **What it is:** a single-page task board (React, TypeScript, Apollo Client) that reads and writes tasks through a GraphQL API.
 - **Problem it solves:** browsing, filtering and editing a team's tasks by status in one view, with the data layer kept behind typed GraphQL operations.
 - **Key capabilities:** five status columns; name search and a filter panel (name, due date, owner, status, tags, points); create, edit and delete tasks; drag and drop between and within columns, saved through the API; loading and error states.
-- **Tech stack:** TypeScript 5.8 (strict), React 19.1, Vite 6.4, Apollo Client 3.13, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI, react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm.
+- **Tech stack:** TypeScript 5.9 (strict), React 19.3, Vite 6.4, Apollo Client 3.14, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI, react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm.
 - **Results (measured 2026-12-24):** 70 unit and component tests; 90.6% line coverage on the files with logic (floor 80%); 19 Playwright e2e tests on production builds (4 against an intercepted API, 15 against the demo build, including real pointer and keyboard drags); reproduce with `npm run test:coverage` and `npm run test:e2e`.
 - **Status and version:** v1.2.0, 2026-12-07. Not an AI project: no model calls, retrieval or evals.
 - **CI:** GitHub Actions runs lint, format, typecheck, coverage, build and e2e on every pull request and on `main`.
@@ -70,8 +70,8 @@ The board query runs once per filter set; name search is applied on the client, 
 - Drag activates after 5px instead of immediately, so card menu clicks work ([ADR-005](docs/decisions.md)).
 
 ## Tech stack
-- **App:** React 19.1, TypeScript 5.8 strict, Vite 6.4, React Router 7.18, Sass, Radix UI dialog and popover, react-datepicker, react-toastify, dnd-kit.
-- **Data:** Apollo Client 3.13, GraphQL 16, graphql-codegen (typescript, typescript-operations, typescript-react-apollo).
+- **App:** React 19.3, TypeScript 5.9 strict, Vite 6.4, React Router 7.18, Sass, Radix UI dialog and popover, react-datepicker, react-toastify, dnd-kit.
+- **Data:** Apollo Client 3.14, GraphQL 16, graphql-codegen (typescript, typescript-operations, typescript-react-apollo).
 - **Quality:** Vitest 5, Testing Library, Playwright, v8 coverage, ESLint (type-checked rules), Prettier.
 - **Not used:** server rendering, a database, authentication logic (an optional bearer token is passed through), AI features.
 

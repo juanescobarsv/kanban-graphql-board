@@ -112,7 +112,7 @@ export function createDemoApi() {
 				case "Tasks":
 					return {
 						tasks: tasks
-							.filter((t) => matches(t, input as FilterTaskInput))
+							.filter((t) => matches(t, input))
 							.sort((a, b) => a.position - b.position)
 							.map(expand),
 					};

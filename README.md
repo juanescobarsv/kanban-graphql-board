@@ -14,7 +14,7 @@ Plain-text facts for people and for automated readers.
 - **Problem it solves:** browsing, filtering and editing a team's tasks by status in one view, with the data layer kept behind typed GraphQL operations.
 - **Key capabilities:** five status columns; name search and a filter panel (name, due date, owner, status, tags, points); create, edit and delete tasks; drag and drop between and within columns, saved through the API; loading and error states.
 - **Tech stack:** TypeScript 5.9 (strict), React 19.3, Vite 6.4, Apollo Client 3.14, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI, react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm.
-- **Results (measured 2026-12-24):** 88 unit and component tests; 91.8% line coverage on the files with logic (floor 80%); 32 Playwright e2e tests on production builds (4 against an intercepted API, 28 against the demo build, including real pointer, touch and keyboard drags and axe checks); reproduce with `npm run test:coverage` and `npm run test:e2e`.
+- **Results (measured 2026-12-25):** 89 unit and component tests; 91.5% line coverage on the files with logic (floor 80%); 33 Playwright e2e tests on production builds (4 against an intercepted API, 29 against the demo build, including real pointer, touch and keyboard drags and axe checks); reproduce with `npm run test:coverage` and `npm run test:e2e`.
 - **Status and version:** v1.2.0, 2026-12-07. Not an AI project: no model calls, retrieval or evals.
 - **CI:** GitHub Actions runs lint, format, typecheck, coverage, build and e2e on every pull request and on `main`.
 - **Data:** by default (the deployed page) the app uses the in-browser demo API in `src/services/demoApi.ts` with synthetic sample tasks. With `VITE_LIVE_API=true` and `VITE_GRAPHQL_API_URI` set it shows whatever that GraphQL API returns. Tests never call a live API.
@@ -76,16 +76,16 @@ The board query runs once per filter set; name search is applied on the client, 
 - **Not used:** server rendering, a database, authentication logic (an optional bearer token is passed through), AI features.
 
 ## Quality
-| Metric | Value (from real runs, 2026-12-24) |
+| Metric | Value (from real runs, 2026-12-25) |
 |---|---|
-| Tests / coverage | 88 tests; lines 91.8%, statements 92.0%, functions 90.1%, branches 85.3% on files with logic (`npm run test:coverage`) |
-| End to end | 32 Playwright tests on production builds: 4 with the API intercepted, 28 against the demo build that visitors see (`npm run test:e2e`) |
+| Tests / coverage | 89 tests; lines 91.5%, statements 91.5%, functions 88.8%, branches 84.9% on files with logic (`npm run test:coverage`) |
+| End to end | 33 Playwright tests on production builds: 4 with the API intercepted, 29 against the demo build that visitors see (`npm run test:e2e`) |
 | Lint / types | ESLint `--max-warnings 0`, `tsc -b` strict: both clean |
 | Accessibility | axe-core finds no violation on the board, card menu, task form and its popovers, filters, profile, table and 404 page, in both themes at 1440 and 390 px (part of the e2e run) |
 | Eval results, latency, cost | not applicable (no AI features, no server) |
 | Lighthouse | not measured |
 
-CI is defined in `.github/workflows/ci.yml` (lint, format, typecheck, coverage, build, e2e). The numbers above are from local runs on 2026-12-24.
+CI is defined in `.github/workflows/ci.yml` (lint, format, typecheck, coverage, build, e2e). The numbers above are from the CI run on `main` on 2026-12-25.
 
 ## Built with agents
 Polished on 2026-12-02 in an unattended run: an orchestrator agent wrote the changes, a separate `code-reviewer` agent reviewed each PR and posted a verdict, and each PR merged only after local lint, typecheck, tests, build and e2e passed. Reviews caught a test that could not fail and a fix with no test; both were fixed before merge. Details in [docs/build-log.md](docs/build-log.md).

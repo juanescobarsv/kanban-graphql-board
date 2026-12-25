@@ -49,7 +49,8 @@ const CardsMore = ({ children, onEditClick, taskId, taskData }: CardsMoreProps) 
 		try {
 			const result = await deleteTask({ variables: { input: { id: taskId } } });
 			isDeletedRef.current = Boolean(result.data);
-			setIsOpen(false);
+			// After a failure the menu stays open to show the error.
+			if (result.data) setIsOpen(false);
 		} catch (error: unknown) {
 			let errorMessage = "An unexpected error occurred.";
 			if (error instanceof Error) {

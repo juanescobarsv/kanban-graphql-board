@@ -14,12 +14,13 @@ const renderModal = (
 	props: Partial<Parameters<typeof TaskFormModal>[0]> = {},
 ) => {
 	const onClose = vi.fn();
-	render(
+	const modal = (over: typeof props = {}) => (
 		<MockedProvider mocks={mocks}>
-			<TaskFormModal isOpen onClose={onClose} taskToEdit={null} {...props} />
-		</MockedProvider>,
+			<TaskFormModal isOpen onClose={onClose} taskToEdit={null} {...props} {...over} />
+		</MockedProvider>
 	);
-	return { onClose };
+	const { rerender } = render(modal());
+	return { onClose, update: (over: typeof props) => rerender(modal(over)) };
 };
 
 const today = () => new Date(new Date().setHours(0, 0, 0, 0));
@@ -79,7 +80,7 @@ describe("TaskFormModal", () => {
 	});
 
 	it("submits with Enter and reports API errors without closing", async () => {
-		const { onClose } = renderModal([
+		const { onClose, update } = renderModal([
 			{
 				request: {
 					query: CreateTaskDocument,
@@ -103,6 +104,19 @@ describe("TaskFormModal", () => {
 			expect(toast.error).toHaveBeenCalledWith("Failed to create task: server said no"),
 		);
 		expect(onClose).not.toHaveBeenCalled();
+		expect(await screen.findByRole("alert")).toHaveTextContent("Error: server said no");
+
+		// The error belongs to that attempt, not to the next task that is opened.
+		update({ isOpen: false });
+		update({ taskToEdit: task(3) });
+		expect(screen.getByRole("button", { name: "Update" })).toBeInTheDocument();
+		await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+	});
+
+	it("closes with Escape when nothing is being saved", async () => {
+		const { onClose } = renderModal([]);
+		await userEvent.keyboard("{Escape}");
+		expect(onClose).toHaveBeenCalledTimes(1);
 	});
 
 	it("sends nothing and says what is missing without an estimate or a due date", async () => {
@@ -153,7 +167,10 @@ describe("TaskFormModal", () => {
 		await userEvent.click(screen.getByRole("button", { name: "Update" }));
 		expect(await screen.findByRole("status")).toHaveTextContent("Update task...");
 		expect(screen.getByRole("button", { name: "Update" })).toBeDisabled();
-		await waitFor(() => expect(onClose).toHaveBeenCalled());
+		// Closing now would let this save close whichever task is opened next.
+		await userEvent.keyboard("{Escape}");
+		expect(onClose).not.toHaveBeenCalled();
+		await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
 		expect(toast.success).toHaveBeenCalledWith("Task Old name! updated successfully!");
 	});
 

@@ -61,5 +61,6 @@ describe("CardsMore", () => {
 		await waitFor(() =>
 			expect(toast.error).toHaveBeenCalledWith("Error deleting task with ID t1: nope"),
 		);
+		expect(await screen.findByText("Error deleting!")).toBeInTheDocument();
 	});
 });

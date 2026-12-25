@@ -143,3 +143,18 @@ test("deleting a task under a filter and clearing the filter logs nothing", asyn
 	await expect(page.getByRole("heading", { name: "BACKLOG (01)" })).toBeVisible();
 	expect(logged).toEqual([]);
 });
+
+test("Try again recovers after a part of the app fails to download", async ({ page }) => {
+	await page.goto("/");
+	await expect(page.getByText("Ship the onboarding flow")).toBeAttached();
+
+	const chunk = /\/assets\/NewTask-.*\.js/;
+	await page.route(chunk, (route) => route.abort());
+	await page.getByRole("button", { name: "Add task" }).click();
+	await expect(page.getByText("Something went wrong.")).toBeVisible();
+
+	await page.unroute(chunk);
+	await page.getByRole("button", { name: "Try again" }).click();
+	await page.getByRole("button", { name: "Add task" }).click();
+	await expect(page.getByRole("dialog", { name: "Create New Task" })).toBeVisible();
+});

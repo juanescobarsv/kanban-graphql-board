@@ -1,13 +1,15 @@
-import React, { useRef, useState, Suspense } from "react";
+import { useRef, useState, Suspense } from "react";
 import Sidebar from "./sidebar-topbar/Sidebar";
 import TopBar from "./sidebar-topbar/TopBar";
 import Icons from "./ui-elements/Icon";
 import { SwitchButton, AddButton } from "./ui-elements/Button";
 import type { Task, FilterTaskInput } from "../graphql/generated/graphql";
 import { isDemoApi } from "../services/apolloClient";
-const LazyDashboard = React.lazy(() => import("./dashboard/Dashboard"));
-const LazyTaskFormModal = React.lazy(() => import("./modals-popovers/NewTask"));
-const LazyFilterPanel = React.lazy(() => import("./modals-popovers/FilterPanel"));
+import { lazyChunk } from "../utils/lazyChunk";
+
+const LazyDashboard = lazyChunk(() => import("./dashboard/Dashboard"));
+const LazyTaskFormModal = lazyChunk(() => import("./modals-popovers/NewTask"));
+const LazyFilterPanel = lazyChunk(() => import("./modals-popovers/FilterPanel"));
 
 const AppLayout = () => {
 	const [isTaskFormModalOpen, setIsTaskFormModalOpen] = useState(false);

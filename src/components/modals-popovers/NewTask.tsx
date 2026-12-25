@@ -64,36 +64,39 @@ const TaskFormModal = ({ isOpen, onClose, onCloseAutoFocus, taskToEdit }: TaskMo
 	}, [taskToEdit]); // Dependency array: re-run when taskToEdit changes
 
 	// Apollo Mutations
-	const [createTask, { loading: creatingTask, error: createTaskError }] = useMutation<
-		CreateTaskMutation,
-		CreateTaskMutationVariables
-	>(CREATE_TASK_MUTATION, {
-		refetchQueries: ["Tasks"],
-		onCompleted: (_data) => {
-			handleClear();
-			onClose();
-			toast.success(`Task ${_data.createTask.name} created successfully!`);
-		},
-		onError: (error) => {
-			toast.error(`Failed to create task: ${error.message}`);
-		},
-	});
+	const [createTask, { loading: creatingTask, error: createTaskError, reset: resetCreate }] =
+		useMutation<CreateTaskMutation, CreateTaskMutationVariables>(CREATE_TASK_MUTATION, {
+			refetchQueries: ["Tasks"],
+			onCompleted: (_data) => {
+				handleClear();
+				onClose();
+				toast.success(`Task ${_data.createTask.name} created successfully!`);
+			},
+			onError: (error) => {
+				toast.error(`Failed to create task: ${error.message}`);
+			},
+		});
 
-	const [updateTask, { loading: updatingTask, error: updateTaskError }] = useMutation<
-		UpdateTaskMutation,
-		UpdateTaskMutationVariables
-	>(UPDATE_TASK_MUTATION, {
-		refetchQueries: ["Tasks"],
-		onCompleted: (data) => {
-			handleClear();
-			onClose();
-			toast.success(`Task ${data.updateTask.name} updated successfully!`);
-		},
-		onError: (error) => {
-			console.error("Failed to update task:", error);
-			toast.error(`Failed to update task: ${error.message}`);
-		},
-	});
+	const [updateTask, { loading: updatingTask, error: updateTaskError, reset: resetUpdate }] =
+		useMutation<UpdateTaskMutation, UpdateTaskMutationVariables>(UPDATE_TASK_MUTATION, {
+			refetchQueries: ["Tasks"],
+			onCompleted: (data) => {
+				handleClear();
+				onClose();
+				toast.success(`Task ${data.updateTask.name} updated successfully!`);
+			},
+			onError: (error) => {
+				console.error("Failed to update task:", error);
+				toast.error(`Failed to update task: ${error.message}`);
+			},
+		});
+
+	// The form stays mounted between openings, and Apollo keeps the last error until told otherwise.
+	useEffect(() => {
+		if (!isOpen) return;
+		resetCreate();
+		resetUpdate();
+	}, [isOpen, resetCreate, resetUpdate]);
 
 	const handleRemoveTagFromLabels = (tagToRemove: TaskTag) => {
 		const updatedTags = selectedTags.filter((tag) => tag !== tagToRemove);
@@ -167,8 +170,13 @@ const TaskFormModal = ({ isOpen, onClose, onCloseAutoFocus, taskToEdit }: TaskMo
 	const modalTitle = taskToEdit ? "Edit Task" : "Create New Task";
 	const submitButtonText = taskToEdit ? "Update" : "Create";
 
+	// A save closes the form when it ends, so leaving early would close the next task instead.
+	const handleOpenChange = (open: boolean) => {
+		if (!open && !isLoading) onClose();
+	};
+
 	return (
-		<Dialog.Root open={isOpen} onOpenChange={onClose}>
+		<Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
 			<Dialog.Portal>
 				<Dialog.Overlay className='task-modal-overlay' />
 				<Dialog.Content className='task-modal-content' onCloseAutoFocus={onCloseAutoFocus}>

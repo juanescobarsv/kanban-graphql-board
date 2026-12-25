@@ -1,0 +1,27 @@
+@use "@/styles/variables";
+
+// The 404 page, the error page and the error boundary fallback.
+.status-page {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: variables.$space-sm;
+	min-height: 100%;
+	padding: variables.$space-md;
+	text-align: center;
+
+	&__title {
+		margin: 0;
+		font-size: 64px;
+		line-height: 1.2;
+		color: variables.$color-neutral-1;
+	}
+
+	&__text {
+		margin: 0;
+		font-size: 20px;
+		color: variables.$color-neutral-1;
+		overflow-wrap: anywhere;
+	}
+}

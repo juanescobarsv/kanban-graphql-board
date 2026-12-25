@@ -1,4 +1,4 @@
-import { useMemo, useCallback, useState } from "react";
+import { useMemo, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import CardsColumn from "./CardsColumn";
 import TaskTable from "./TaskTable";
@@ -23,6 +23,9 @@ import {
 	type DragEndEvent,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+
+// The columns in the order they are shown.
+const COLUMN_ORDER: Status[] = ["BACKLOG", "TODO", "IN_PROGRESS", "DONE", "CANCELLED"];
 
 interface DashboardProps {
 	onEditTask: (task: Task) => void;
@@ -60,11 +63,12 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 	const transformTaskToCardProps = useCallback(
 		(task: TasksQuery["tasks"][number]): CardProps => {
 			const assignedAvatarText = task.assignee?.fullName ?? "Unassigned";
+			const points = convertPointEstimateToNumber(task.pointEstimate);
 
 			return {
 				id: task.id,
 				title: task.name,
-				points: `${convertPointEstimateToNumber(task.pointEstimate)} Points`,
+				points: points === null ? "No estimate" : `${points} Points`,
 				timeTagText: formatDueDateForCard(task.dueDate),
 				tags: task.tags.map((tag) => ({
 					text: tag.toString().replace("_", " ").toUpperCase(),
@@ -147,6 +151,24 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 		return initialGroups;
 	}, [filteredTasks, transformTaskToCardProps]); // Re-memoize if filteredTasks or transform logic changes
 
+	const isFiltering = Object.values(filterInput).some(Boolean);
+	const firstMatch = isFiltering
+		? COLUMN_ORDER.findIndex((status) => groupedTasks[status].length > 0)
+		: -1;
+
+	// The board is wider than most screens, so a match in a later column would look like no match.
+	const boardRef = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		const board = boardRef.current;
+		const column = board?.children[firstMatch];
+		if (!board || !column) return;
+		const boardBox = board.getBoundingClientRect();
+		const columnBox = column.getBoundingClientRect();
+		if (columnBox.left < boardBox.left || columnBox.right > boardBox.right) {
+			board.scrollLeft += columnBox.left - boardBox.left;
+		}
+	}, [firstMatch, nameFilter, loading, view]);
+
 	// Handle loading and error states for the main query
 	if (loading) {
 		return (
@@ -178,9 +200,6 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 
 	const draggedTask = tasks.find((task) => task.id === draggedId);
 
-	// Define the desired order of columns to render
-	const columnOrder: Status[] = ["BACKLOG", "TODO", "IN_PROGRESS", "DONE", "CANCELLED"];
-
 	return (
 		// The DndContext wraps the entire draggable/droppable area
 		<DndContext
@@ -190,13 +209,14 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 			onDragCancel={() => setDraggedId(null)}
 			onDragEnd={handleDragEnd}
 		>
-			<div className='dashboard'>
-				{columnOrder.map((status) => (
+			<div className='dashboard' ref={boardRef}>
+				{COLUMN_ORDER.map((status) => (
 					<CardsColumn
 						key={status}
 						columnId={status}
 						title={status.replace("_", " ")}
 						cards={groupedTasks[status]}
+						isFiltering={isFiltering}
 						onEditTask={onEditTask}
 					/>
 				))}

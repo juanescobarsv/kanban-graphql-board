@@ -46,7 +46,7 @@ const TaskTable = ({ tasks, onEditTask }: TaskTableProps) => {
 									</button>
 								</th>
 								<td>{task.status.replace("_", " ")}</td>
-								<td>{convertPointEstimateToNumber(task.pointEstimate)}</td>
+								<td>{convertPointEstimateToNumber(task.pointEstimate) ?? "None"}</td>
 								<td>{formatDueDateForCard(task.dueDate)}</td>
 								<td>{task.tags.map((tag) => tag.replace("_", " ")).join(", ") || "None"}</td>
 								<td>{task.assignee?.fullName ?? "Unassigned"}</td>

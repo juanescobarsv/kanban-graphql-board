@@ -172,12 +172,14 @@ const Cards = (props: CardProps) => {
 
 export default Cards;
 
-export const EmptyCard = () => {
+export const EmptyCard = ({ isFiltering }: { isFiltering: boolean }) => {
 	return (
 		<div className='card empty'>
 			{/* Section 1: Title */}
 			<div className='card__section-1'>
-				<h3 className='card__title'>No tasks in this column yet.</h3>
+				<h3 className='card__title'>
+					{isFiltering ? "No matching tasks." : "No tasks in this column yet."}
+				</h3>
 			</div>
 		</div>
 	);

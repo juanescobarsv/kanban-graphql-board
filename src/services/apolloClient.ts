@@ -74,7 +74,12 @@ const link = ApolloLink.from([errorLink, isDemoApi ? demoLink : httpLink]);
 
 const client = new ApolloClient({
 	link: link,
-	cache: new InMemoryCache(),
+	cache: new InMemoryCache({
+		typePolicies: {
+			// Every read returns the whole list, so a new list replaces the cached one.
+			Query: { fields: { tasks: { merge: false } } },
+		},
+	}),
 	connectToDevTools: true,
 });
 

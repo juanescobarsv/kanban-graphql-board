@@ -62,3 +62,12 @@ README corrections found against the code:
 - The invented attachment, subtask and comment counts are gone from the cards. Phones show one column at a time and no placeholder links.
 - Removed three unused dependencies; react-router 7.6 to 7.18 (production advisories: 2 high to 0). `vercel.json` sends unknown URLs to the app's 404 page.
 - Tests: 68 unit, 12 e2e.
+
+## Second audit pass, as a visitor (2026-12-24)
+- The 404 page, the error page and the error boundary used Tailwind class names, but the project has no Tailwind. The "404" heading had a contrast of 1:1 with the page. They now share one small stylesheet.
+- A search or filter scrolls the board to the first column with a match, and empty columns then say "No matching tasks." On a phone a match in a later column looked like no match.
+- A task without an estimate showed "null Points". It now says "No estimate" (card) or "None" (table).
+- On a phone the page slid 24px sideways because the sidebar kept its desktop margin.
+- The disabled Create button looks disabled. Apollo no longer warns when a shorter task list replaces the cached one.
+- Unknown URLs still answer HTTP 200, because `vercel.json` rewrites them to the app.
+- Tests: 70 unit, 19 e2e. The seven new e2e tests are in `e2e/demo-visitor.spec.ts`; each failed before its fix.

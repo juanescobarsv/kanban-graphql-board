@@ -10,9 +10,17 @@ interface CardsColumnProps {
 	className?: string;
 	onEditTask: (task: Task) => void; // Callback trigger fpr NewTask moda
 	columnId: string; // ID for dnd-kit
+	isFiltering: boolean; // Changes what an empty column says
 }
 
-const CardsColumn = ({ title, cards, className, onEditTask, columnId }: CardsColumnProps) => {
+const CardsColumn = ({
+	title,
+	cards,
+	className,
+	onEditTask,
+	columnId,
+	isFiltering,
+}: CardsColumnProps) => {
 	const columnClasses = ["cards-column"];
 	if (className) {
 		columnClasses.push(className);
@@ -52,7 +60,7 @@ const CardsColumn = ({ title, cards, className, onEditTask, columnId }: CardsCol
 						))
 					) : (
 						<div className='cards-column__empty-state'>
-							<EmptyCard />
+							<EmptyCard isFiltering={isFiltering} />
 							{/* Display droppable message if column is empty and being dragged over */}
 							{isOver && <p>Drop here</p>}
 						</div>

@@ -188,3 +188,34 @@ test("on a phone one whole column fits, the next one shows and the page does not
 	);
 	expect(overflow).toBe(0);
 });
+
+test.describe("touch", () => {
+	test.use({ hasTouch: true });
+
+	test("a card can be dragged to another column by its handle", async ({ page }) => {
+		const handle = (await card(page, LOGIN).locator(".drag-handle").boundingBox())!;
+		const to = (await card(page, DARK).locator(".drag-handle").boundingBox())!;
+		const start = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+		const end = { x: to.x + to.width / 2, y: to.y + to.height / 2 - 15 };
+		// Real touch input: the browser may take the gesture for scrolling, as on a phone.
+		const cdp = await page.context().newCDPSession(page);
+		const touch = (type: "touchStart" | "touchMove" | "touchEnd", x?: number, y?: number) =>
+			cdp.send("Input.dispatchTouchEvent", {
+				type,
+				touchPoints: x === undefined || y === undefined ? [] : [{ x, y }],
+			});
+		await touch("touchStart", start.x, start.y);
+		for (let step = 1; step <= 15; step++) {
+			const part = step / 15;
+			await touch(
+				"touchMove",
+				start.x + (end.x - start.x) * part,
+				start.y + (end.y - start.y) * part,
+			);
+		}
+		await touch("touchEnd");
+		await expect
+			.poll(() => board(page))
+			.toEqual({ ...SEED, BACKLOG: [LICENSES], TODO: [CI, LOGIN, DARK] });
+	});
+});

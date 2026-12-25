@@ -60,7 +60,12 @@ const demoLink = new ApolloLink(
 		new Observable((observer) => {
 			const timer = setTimeout(() => {
 				try {
-					observer.next({ data: demoApi.resolve(operation.operationName, operation.variables) });
+					// As over HTTP: a Date arrives as an ISO string.
+					const variables = JSON.parse(JSON.stringify(operation.variables)) as Record<
+						string,
+						unknown
+					>;
+					observer.next({ data: demoApi.resolve(operation.operationName, variables) });
 					observer.complete();
 				} catch (error) {
 					observer.error(error);

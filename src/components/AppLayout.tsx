@@ -41,7 +41,7 @@ const AppLayout = () => {
 	const handleSearchChange = (term: string) => {
 		setCurrentFilters((prevFilters) => ({
 			...prevFilters,
-			name: term ? term.toLowerCase() : undefined,
+			name: term || undefined,
 		}));
 	};
 
@@ -62,6 +62,7 @@ const AppLayout = () => {
 
 	const handleOpenFilterModal = () => {
 		rememberOpener();
+		setFilterOpenings((count) => count + 1);
 		setIsFilterModalOpen(true);
 	};
 
@@ -71,9 +72,11 @@ const AppLayout = () => {
 
 	// Mount each heavy dialog (and download its chunk) on first open, then keep it mounted.
 	const [hasOpenedTaskForm, setHasOpenedTaskForm] = useState(false);
-	const [hasOpenedFilters, setHasOpenedFilters] = useState(false);
+	// Each opening mounts a new filter panel, so choices that were never applied do not come back.
+	const [filterOpenings, setFilterOpenings] = useState(0);
 	if (isTaskFormModalOpen && !hasOpenedTaskForm) setHasOpenedTaskForm(true);
-	if (isFilterModalOpen && !hasOpenedFilters) setHasOpenedFilters(true);
+
+	const activeFilters = Object.values(currentFilters).filter(Boolean).length;
 
 	return (
 		<div className='app-layout'>
@@ -90,15 +93,15 @@ const AppLayout = () => {
 					</p>
 				)}
 				<div className='main-content__header'>
-					<TopBar onSearchChange={handleSearchChange} />
+					<TopBar searchTerm={currentFilters.name ?? ""} onSearchChange={handleSearchChange} />
 				</div>
 				<div className='main-content__controls'>
 					<SwitchButton onSelect={handleSwitchSelect} />
 					<div className='switch-button-group'>
 						<button
-							className='filter-button'
+							className={`filter-button ${activeFilters ? "filter-button--active" : ""}`}
 							onClick={handleOpenFilterModal}
-							aria-label='Open filters'
+							aria-label={activeFilters ? `Open filters, ${activeFilters} active` : "Open filters"}
 						>
 							<Icons name='filter' />
 						</button>
@@ -128,8 +131,9 @@ const AppLayout = () => {
 						taskToEdit={taskBeingEdited}
 					/>
 				)}
-				{hasOpenedFilters && (
+				{filterOpenings > 0 && (
 					<LazyFilterPanel
+						key={filterOpenings}
 						isOpen={isFilterModalOpen}
 						onClose={handleCloseFilterModal}
 						onCloseAutoFocus={returnFocus}

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createTask } from "./createTask";
 
 test("the deployed build shows a working board on built-in sample data", async ({ page }) => {
 	const failed: string[] = [];
@@ -17,10 +18,7 @@ test("the deployed build shows a working board on built-in sample data", async (
 	await expect(page.getByText("Set up the CI pipeline")).toHaveCount(0);
 	await page.getByPlaceholder("Search").fill("");
 
-	await page.getByRole("button", { name: "Add task" }).click();
-	const dialog = page.getByRole("dialog");
-	await dialog.getByPlaceholder("Task name").fill("Try the demo board");
-	await dialog.getByRole("button", { name: "Create" }).click();
+	await createTask(page, "Try the demo board");
 	await expect(todo.getByText("Try the demo board")).toBeVisible();
 
 	// Avatars are the only third-party requests; the board must work when they fail.

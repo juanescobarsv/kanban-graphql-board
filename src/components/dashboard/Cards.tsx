@@ -1,9 +1,9 @@
-import type { KeyboardEventHandler, ReactNode } from "react";
+import type { KeyboardEventHandler, PointerEvent, PointerEventHandler, ReactNode } from "react";
 import MenuIcon from "../sidebar-topbar/SidebarMenuIcon";
 import Tags from "../ui-elements/Tag";
 import Avatar from "../ui-elements/Avatar";
 import CardsMore from "./CardsMore";
-import type { Task } from "../../graphql/generated/graphql";
+import type { Status, Task } from "../../graphql/generated/graphql";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
@@ -41,9 +41,10 @@ export const CardContent = ({
 }: CardProps & { dragHandle?: ReactNode }) => {
 	const getDateTagColors = (
 		dueDate: Date | null | undefined,
+		status: Status,
 	): { backgroundColor: string; textColor?: string } => {
-		if (!dueDate) {
-			// Fallback in case of no Date
+		if (!dueDate || status === "DONE" || status === "CANCELLED") {
+			// No date, or nothing left to be late for
 			return {
 				backgroundColor: "var(--color-neutral-3)",
 			};
@@ -56,7 +57,8 @@ export const CardContent = ({
 		due.setHours(0, 0, 0, 0);
 
 		const diffTime = due.getTime() - today.getTime();
-		const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+		// Rounded, because a day is 23 or 25 hours long when the clocks change.
+		const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
 
 		if (diffDays < 0) {
 			// Final colors NOT the same as suggested by Figma, but it looks better,
@@ -88,7 +90,7 @@ export const CardContent = ({
 		}
 	};
 
-	const dateTagColors = getDateTagColors(taskData.dueDate);
+	const dateTagColors = getDateTagColors(taskData.dueDate, taskData.status);
 
 	return (
 		<>
@@ -147,7 +149,12 @@ const Cards = (props: CardProps) => {
 
 	// The pointer can drag the whole card. The keyboard uses the handle, a button of its own, because
 	// a card that is itself a button must not contain the menu button.
-	const { onKeyDown, ...pointerListeners } = listeners ?? {};
+	const { onKeyDown, onPointerDown } = listeners ?? {};
+	// React also sends events from the open menu here, although the menu is not inside the card.
+	const startDrag = (event: PointerEvent<HTMLLIElement>) => {
+		if (event.currentTarget.contains(event.target as Node))
+			(onPointerDown as PointerEventHandler | undefined)?.(event);
+	};
 
 	const style = {
 		transform: CSS.Transform.toString(transform),
@@ -161,7 +168,7 @@ const Cards = (props: CardProps) => {
 	}
 
 	return (
-		<li ref={setNodeRef} style={style} {...pointerListeners} className={cardClasses.join(" ")}>
+		<li ref={setNodeRef} style={style} onPointerDown={startDrag} className={cardClasses.join(" ")}>
 			<CardContent
 				{...props}
 				dragHandle={

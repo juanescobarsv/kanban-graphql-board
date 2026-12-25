@@ -1,7 +1,7 @@
 import type { PointEstimate, Status, Task, TaskTag } from "../graphql/generated/graphql";
 
 // Helper functions for PointsEstimate
-export const getPointEstimateEnum = (estimate: number | null): PointEstimate | null => {
+export const getPointEstimateEnum = (estimate: number): PointEstimate => {
 	switch (estimate) {
 		case 0:
 			return "ZERO";

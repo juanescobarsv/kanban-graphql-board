@@ -78,7 +78,7 @@ The board query runs once per filter set; name search is applied on the client, 
 ## Quality
 | Metric | Value (from real runs, 2026-12-24) |
 |---|---|
-| Tests / coverage | 70 tests; lines 90.6%, statements 90.8%, functions 88.4%, branches 84.3% on files with logic (`npm run test:coverage`) |
+| Tests / coverage | 71 tests; lines 90.6%, statements 90.8%, functions 88.4%, branches 84.4% on files with logic (`npm run test:coverage`) |
 | End to end | 19 Playwright tests on production builds: 4 with the API intercepted, 15 against the demo build that visitors see (`npm run test:e2e`) |
 | Lint / types | ESLint `--max-warnings 0`, `tsc -b` strict: both clean |
 | Eval results, latency, cost | not applicable (no AI features, no server) |

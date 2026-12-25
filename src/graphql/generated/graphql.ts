@@ -9,8 +9,7 @@ export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> =
 	[_ in K]?: never;
 };
 export type Incremental<T> =
-	| T
-	| { [P in keyof T]?: P extends " $fragmentName" | "__typename" ? T[P] : never };
+	T | { [P in keyof T]?: P extends " $fragmentName" | "__typename" ? T[P] : never };
 const defaultOptions = {} as const;
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
@@ -561,8 +560,7 @@ export function useProfileLazyQuery(
 }
 export function useProfileSuspenseQuery(
 	baseOptions?:
-		| Apollo.SkipToken
-		| Apollo.SuspenseQueryHookOptions<ProfileQuery, ProfileQueryVariables>,
+		Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<ProfileQuery, ProfileQueryVariables>,
 ) {
 	const options =
 		baseOptions === Apollo.skipToken ? baseOptions : { ...defaultOptions, ...baseOptions };

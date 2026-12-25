@@ -8,7 +8,7 @@ TypeScript 5.8 strict, React 19.1, Vite 6.4, Apollo Client 3.13, GraphQL 16 with
 
 ## Results (measured 2026-12-24)
 - 71 unit and component tests; coverage on files with logic: 90.5% lines, 87.6% functions, 84.0% branches (floor 80%).
-- 28 Playwright e2e tests on production builds (4 with the API intercepted, 24 against the demo build, including real pointer and keyboard drags and axe checks).
+- 29 Playwright e2e tests on production builds (4 with the API intercepted, 25 against the demo build, including real pointer, touch and keyboard drags and axe checks).
 
 ## Key docs
 - [README](README.md)

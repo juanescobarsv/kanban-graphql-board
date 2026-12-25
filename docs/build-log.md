@@ -87,4 +87,5 @@ README corrections found against the code:
 - The search field shows focus, every popover has a name, avatars are no longer Tab stops, and the board has a `<main>` landmark and an h1. The profile picture is a real button; Enter did nothing on it before.
 - `/robots.txt` is a text file instead of the app. Avatars are requested at 96 px instead of full size, and a failed fallback image is no longer requested again and again.
 - `e2e/demo-a11y.spec.ts` runs axe on eleven states in both themes at two widths, and walks the dialogs by keyboard. All nine tests failed before the fixes. One rule is ignored on react-datepicker day cells, whose names come from the library.
-- Tests: 71 unit, 28 e2e. Not tested: screen readers, Safari and Firefox. The six placeholder sidebar links stay Tab stops, because their tooltip says that they do nothing.
+- Cards can be dragged by touch, on the handle (`touch-action: none`). Before, the browser took the gesture for scrolling. The new touch test failed before the change.
+- Tests: 71 unit, 29 e2e. Not tested: screen readers, Safari and Firefox. The six placeholder sidebar links stay Tab stops, because their tooltip says that they do nothing.

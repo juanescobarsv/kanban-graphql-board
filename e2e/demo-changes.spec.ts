@@ -113,6 +113,8 @@ test("keyboard: Space, arrows, Space moves and reorders cards, and both are save
 		const announcement = page.getByText(/^Draggable item \w+ was moved over droppable area/);
 		await expect(announcement).toBeVisible();
 		const pickedUp = (await announcement.textContent())!;
+		// The keyboard sensor starts listening for arrows in a timer that it sets on pick-up.
+		await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
 		await page.keyboard.press(arrow);
 		await expect(announcement).not.toHaveText(pickedUp);
 		await page.keyboard.press("Space");

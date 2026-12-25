@@ -14,7 +14,7 @@ Plain-text facts for people and for automated readers.
 - **Problem it solves:** browsing, filtering and editing a team's tasks by status in one view, with the data layer kept behind typed GraphQL operations.
 - **Key capabilities:** five status columns; name search and a filter panel (name, due date, owner, status, tags, points); create, edit and delete tasks; drag and drop between and within columns, saved through the API; loading and error states.
 - **Tech stack:** TypeScript 5.9 (strict), React 19.3, Vite 6.4, Apollo Client 3.14, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI, react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm.
-- **Results (measured 2026-12-24):** 71 unit and component tests; 90.5% line coverage on the files with logic (floor 80%); 28 Playwright e2e tests on production builds (4 against an intercepted API, 24 against the demo build, including real pointer and keyboard drags and axe checks); reproduce with `npm run test:coverage` and `npm run test:e2e`.
+- **Results (measured 2026-12-24):** 71 unit and component tests; 90.5% line coverage on the files with logic (floor 80%); 29 Playwright e2e tests on production builds (4 against an intercepted API, 25 against the demo build, including real pointer, touch and keyboard drags and axe checks); reproduce with `npm run test:coverage` and `npm run test:e2e`.
 - **Status and version:** v1.2.0, 2026-12-07. Not an AI project: no model calls, retrieval or evals.
 - **CI:** GitHub Actions runs lint, format, typecheck, coverage, build and e2e on every pull request and on `main`.
 - **Data:** by default (the deployed page) the app uses the in-browser demo API in `src/services/demoApi.ts` with synthetic sample tasks. With `VITE_LIVE_API=true` and `VITE_GRAPHQL_API_URI` set it shows whatever that GraphQL API returns. Tests never call a live API.
@@ -36,7 +36,7 @@ The written trail of every merged pull request is in [docs/pr-history.md](docs/p
 - Tasks grouped into BACKLOG, TODO, IN PROGRESS, DONE and CANCELLED columns with counts.
 - Search by name from the top bar; filter panel with owner, status, tags, points and due date.
 - Create and edit tasks in a modal (name, estimate, assignee, tags, due date); delete from the card menu with a confirmation.
-- Drag cards between columns or reorder within one, with the pointer or, on the card's handle, the keyboard (Space, arrows, Space). The new status and position are saved with the update mutation; if the API rejects the move, the card goes back.
+- Drag cards between columns or reorder within one, with a mouse, or on the card's handle by touch or keyboard (Space, arrows, Space). The new status and position are saved with the update mutation; if the API rejects the move, the card goes back.
 - Keyboard-operable icon buttons with accessible names; loading and error messages announced as live regions; closing a dialog returns focus to the control that opened it.
 - Board and table views (the two icons above the board), sharing the same search and filters.
 - Light and dark theme from the sun/moon button in the top bar; the choice is remembered in the browser.
@@ -79,7 +79,7 @@ The board query runs once per filter set; name search is applied on the client, 
 | Metric | Value (from real runs, 2026-12-24) |
 |---|---|
 | Tests / coverage | 71 tests; lines 90.5%, statements 90.7%, functions 87.6%, branches 84.0% on files with logic (`npm run test:coverage`) |
-| End to end | 28 Playwright tests on production builds: 4 with the API intercepted, 24 against the demo build that visitors see (`npm run test:e2e`) |
+| End to end | 29 Playwright tests on production builds: 4 with the API intercepted, 25 against the demo build that visitors see (`npm run test:e2e`) |
 | Lint / types | ESLint `--max-warnings 0`, `tsc -b` strict: both clean |
 | Accessibility | axe-core finds no violation on the board, card menu, task form and its popovers, filters, profile, table and 404 page, in both themes at 1440 and 390 px (part of the e2e run) |
 | Eval results, latency, cost | not applicable (no AI features, no server) |
@@ -105,7 +105,7 @@ docker compose up --build   # http://localhost:8080
 Without an API, the tests still run: `npm test`, `npm run test:coverage`, `npx playwright install chromium && npm run test:e2e`. Other scripts: `npm run demo:gif`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run codegen` (needs the live schema).
 
 ## Trade-offs and what I would do next
-- Drag and drop works with a mouse and a keyboard but not by touch, and the edit form has no status field, so a phone cannot move a card to another column. A touch sensor or a status field is the next step.
+- By touch, a card moves only by its handle; the rest of the card scrolls the board. The edit form has no status field, which would be a simpler way to move a card on a phone.
 - The sidebar pages are placeholders (labelled as such in the UI). The original design also had attachment, subtask and comment counts on cards; they are left out because the API has no such fields.
 - Avatars are images from robohash.org (fallback placehold.co), so the browser sends the shown names to that site. The board works without them.
 - `DateTime` is typed as `Date` by codegen but sent as an ISO string, and the form can send a null date or estimate where the schema says required. Fixing it needs the live schema.

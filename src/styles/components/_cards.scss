@@ -163,4 +163,5 @@
 .drag-handle {
 	margin: 0 0 variables.$space-sm (-(variables.$space-xs)); // level with the title
 	cursor: grab;
+	touch-action: none; // otherwise a touch drag scrolls the board instead
 }

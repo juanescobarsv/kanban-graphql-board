@@ -34,7 +34,8 @@ interface DashboardProps {
 }
 
 const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardProps) => {
-	const { name: nameFilter, ...apiFilterInput } = filterInput;
+	const { name, ...apiFilterInput } = filterInput;
+	const nameFilter = name?.trim();
 
 	const { loading, error, data, refetch } = useTasksQuery({
 		variables: {
@@ -151,7 +152,7 @@ const Dashboard = ({ onEditTask, filterInput = {}, view = "board" }: DashboardPr
 		return initialGroups;
 	}, [filteredTasks, transformTaskToCardProps]); // Re-memoize if filteredTasks or transform logic changes
 
-	const isFiltering = Object.values(filterInput).some(Boolean);
+	const isFiltering = Boolean(nameFilter) || Object.values(apiFilterInput).some(Boolean);
 	const firstMatch = isFiltering
 		? COLUMN_ORDER.findIndex((status) => groupedTasks[status].length > 0)
 		: -1;

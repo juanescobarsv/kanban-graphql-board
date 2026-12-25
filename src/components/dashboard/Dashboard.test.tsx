@@ -110,6 +110,18 @@ describe("Dashboard", () => {
 		expect(screen.queryByText("Fix bug")).not.toBeInTheDocument();
 	});
 
+	it("ignores spaces around the name search", async () => {
+		const mocks = [tasksMock([task(1, { name: "Write docs" }), task(2, { name: "Fix bug" })])];
+		const { unmount } = renderDashboard(mocks, { filterInput: { name: "  docs " } });
+		expect(await screen.findByText("Write docs")).toBeInTheDocument();
+		expect(screen.queryByText("Fix bug")).not.toBeInTheDocument();
+		unmount();
+
+		renderDashboard(mocks, { filterInput: { name: "   " } });
+		expect(await screen.findByText("Fix bug")).toBeInTheDocument();
+		expect(screen.queryByText("No matching tasks.")).not.toBeInTheDocument();
+	});
+
 	it("opens the edit callback from a card menu", async () => {
 		const onEditTask = vi.fn();
 		const t = task(1, { name: "Edit me" });

@@ -1,4 +1,5 @@
 import React from "react";
+import { ChunkLoadError } from "../utils/lazyChunk";
 
 interface ErrorBoundaryProps {
 	children: React.ReactNode;
@@ -25,6 +26,12 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
 		console.error("Uncaught error:", error, errorInfo);
 	}
 
+	handleRetry = () => {
+		// React.lazy remembers a failed download, so only a reload can fetch the file again.
+		if (this.state.error instanceof ChunkLoadError) window.location.reload();
+		else this.setState({ hasError: false, error: null });
+	};
+
 	render() {
 		if (this.state.hasError) {
 			return (
@@ -34,10 +41,7 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
 					<p className='status-page__text'>
 						{this.state.error?.message ?? "An unknown error occurred."}
 					</p>
-					<button
-						onClick={() => this.setState({ hasError: false, error: null })}
-						className='button'
-					>
+					<button onClick={this.handleRetry} className='button'>
 						Try again
 					</button>
 				</main>

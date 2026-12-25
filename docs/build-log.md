@@ -99,3 +99,10 @@ README corrections found against the code:
 - The demo API filter tests compare exact task names. Before, four of the five filters could be broken with every test green; each of those changes now fails a test.
 - Not fixed: a drop under a panel filter can tie with a hidden card (see the README).
 - Tests: 88 unit, 32 e2e. The new behaviour tests failed before the fixes.
+
+## Bug fixes (2026-12-25)
+- Escape or a click outside closed the task form during a save. When the save ended, it closed whichever task was open by then. The form now stays open until the save ends, as Cancel already did.
+- "Try again" could not recover from a part of the app that failed to download, because `React.lazy` remembers the failure. For that error it now reloads the page; other errors still retry in place. On the demo a reload resets the visitor's changes.
+- An error from a failed save was shown again on the next task that was opened.
+- A failed delete closed the menu, so "Error deleting!" was only seen the next time the menu opened.
+- Each fix has a test that failed before it. Tests: 89 unit, 33 e2e.

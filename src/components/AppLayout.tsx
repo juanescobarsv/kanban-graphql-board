@@ -1,4 +1,4 @@
-import React, { useState, Suspense } from "react";
+import React, { useRef, useState, Suspense } from "react";
 import Sidebar from "./sidebar-topbar/Sidebar";
 import TopBar from "./sidebar-topbar/TopBar";
 import Icons from "./ui-elements/Icon";
@@ -22,7 +22,18 @@ const AppLayout = () => {
 		setView(selected === "menu" ? "table" : "board");
 	};
 
+	// Both dialogs open from state, not from a Radix trigger, so Radix cannot know where to return focus.
+	const openerRef = useRef<HTMLElement | null>(null);
+	const rememberOpener = () => {
+		openerRef.current = document.activeElement as HTMLElement | null;
+	};
+	const returnFocus = (event: Event) => {
+		event.preventDefault();
+		openerRef.current?.focus();
+	};
+
 	const handleAddButtonClick = () => {
+		rememberOpener();
 		setTaskBeingEdited(null);
 		setIsTaskFormModalOpen(true);
 	};
@@ -39,6 +50,7 @@ const AppLayout = () => {
 	};
 
 	const handleEditTask = (task: Task) => {
+		rememberOpener();
 		setTaskBeingEdited(task);
 		setIsTaskFormModalOpen(true);
 	};
@@ -49,6 +61,7 @@ const AppLayout = () => {
 	};
 
 	const handleOpenFilterModal = () => {
+		rememberOpener();
 		setIsFilterModalOpen(true);
 	};
 
@@ -68,7 +81,8 @@ const AppLayout = () => {
 				<Sidebar />
 			</div>
 
-			<div className='main-content'>
+			<main className='main-content'>
+				<h1 className='visually-hidden'>Task board</h1>
 				{isDemoApi && (
 					<p className='demo-note' role='note'>
 						Demo data: the original Ravn GraphQL API is gone, so this board runs on built-in sample
@@ -103,13 +117,14 @@ const AppLayout = () => {
 						<LazyDashboard onEditTask={handleEditTask} filterInput={currentFilters} view={view} />
 					</Suspense>
 				</div>
-			</div>
+			</main>
 
 			<Suspense fallback={null}>
 				{hasOpenedTaskForm && (
 					<LazyTaskFormModal
 						isOpen={isTaskFormModalOpen}
 						onClose={handleTaskFormModalClose}
+						onCloseAutoFocus={returnFocus}
 						taskToEdit={taskBeingEdited}
 					/>
 				)}
@@ -117,6 +132,7 @@ const AppLayout = () => {
 					<LazyFilterPanel
 						isOpen={isFilterModalOpen}
 						onClose={handleCloseFilterModal}
+						onCloseAutoFocus={returnFocus}
 						onApplyFilters={handleApplyFilters}
 						currentFilters={currentFilters}
 					/>

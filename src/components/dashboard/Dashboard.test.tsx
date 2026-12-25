@@ -127,7 +127,7 @@ describe("Dashboard", () => {
 		const t = task(1, { name: "Edit me" });
 		renderDashboard([tasksMock([t])], { onEditTask });
 		await screen.findByText("Edit me");
-		fireEvent.click(screen.getByRole("button", { name: "More options for task" }));
+		fireEvent.click(screen.getByRole("button", { name: /^More options for task/ }));
 		const edit = await screen.findByRole("button", { name: "Edit" });
 		fireEvent.click(edit);
 		expect(onEditTask).toHaveBeenCalledTimes(1);
@@ -150,7 +150,7 @@ describe("Dashboard", () => {
 			{ filterInput: { status: "TODO" } },
 		);
 		await screen.findByText("Doomed");
-		fireEvent.click(screen.getAllByRole("button", { name: "More options for task" })[0]);
+		fireEvent.click(screen.getAllByRole("button", { name: /^More options for task/ })[0]);
 		fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
 		await waitFor(() => expect(screen.queryByText("Doomed")).not.toBeInTheDocument());
 		expect(screen.getByText("Kept")).toBeInTheDocument();

@@ -29,6 +29,7 @@ const UserProfilePopover = ({ children, isOpen, onOpenChange }: UserProfilePopov
 			<Popover.Trigger asChild>{children}</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Content
+					aria-label='User profile'
 					className='task-option-popover user-profile-popover'
 					sideOffset={5}
 					align='end'

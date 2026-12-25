@@ -28,13 +28,12 @@
 			margin: 0;
 
 			strong {
-				color: variables.$color-neutral-2;
-				font-weight: variables.$font-weight-normal;
+				font-weight: variables.$font-weight-bold;
 				margin-right: variables.$space-xs;
 			}
 
 			.error-message {
-				color: variables.$color-primary-4;
+				color: variables.$color-accent-text;
 				text-align: center;
 				margin-top: variables.$space-sm;
 			}

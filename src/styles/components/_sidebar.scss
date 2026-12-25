@@ -82,7 +82,7 @@
 	transform: translateY(-50%);
 	padding: 4px variables.$space-xs;
 	border-radius: variables.$border-radius;
-	background-color: variables.$color-primary-4;
+	background-color: variables.$color-accent-fill;
 	color: variables.$color-on-accent;
 	box-shadow: variables.$shadow-lg;
 	font-size: 12px;
@@ -156,7 +156,7 @@
 			fill: variables.$color-primary-4;
 		}
 		.sidebar-item__label {
-			color: variables.$color-primary-4;
+			color: variables.$color-accent-text;
 		}
 	}
 
@@ -167,7 +167,7 @@
 			fill: variables.$color-primary-4;
 		}
 		.sidebar-item__label {
-			color: variables.$color-primary-4;
+			color: variables.$color-accent-text;
 			font-weight: variables.$font-weight-bold;
 		}
 

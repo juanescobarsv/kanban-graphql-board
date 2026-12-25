@@ -7,8 +7,8 @@ Portfolio with all projects: https://juanescobar.vercel.app
 TypeScript 5.8 strict, React 19.1, Vite 6.4, Apollo Client 3.13, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI (dialog, popover), react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm. Not used: server-side rendering, a database, AI features.
 
 ## Results (measured 2026-12-24)
-- 71 unit and component tests; coverage on files with logic: 90.6% lines, 88.4% functions, 84.4% branches (floor 80%).
-- 19 Playwright e2e tests on production builds (4 with the API intercepted, 15 against the demo build, including real pointer and keyboard drags).
+- 71 unit and component tests; coverage on files with logic: 90.5% lines, 87.6% functions, 84.0% branches (floor 80%).
+- 28 Playwright e2e tests on production builds (4 with the API intercepted, 24 against the demo build, including real pointer and keyboard drags and axe checks).
 
 ## Key docs
 - [README](README.md)

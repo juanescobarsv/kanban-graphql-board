@@ -76,11 +76,13 @@ const TopBar = ({ onSearchChange }: TopBarProps) => {
 						isOpen={isUserProfilePopoverOpen}
 						onOpenChange={handleUserProfilePopoverOpenChange}
 					>
-						<Avatar
-							avatarName='Current User'
-							size='m'
-							className={`avatar ${isUserProfilePopoverOpen ? "avatar--active" : ""}`}
-						/>
+						<button type='button' className='profile-button' aria-label='User profile'>
+							<Avatar
+								avatarName='Current User'
+								size='m'
+								className={`avatar ${isUserProfilePopoverOpen ? "avatar--active" : ""}`}
+							/>
+						</button>
 					</UserProfilePopover>
 				</div>
 			</div>

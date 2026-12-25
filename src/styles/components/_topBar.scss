@@ -15,6 +15,11 @@
 		padding: variables.$space-xs variables.$space-sm;
 		gap: variables.$space-sm;
 
+		&:has(input:focus) {
+			outline: 2px solid variables.$color-primary-4;
+			outline-offset: -2px;
+		}
+
 		.search-icon-wrapper,
 		.clear-search-icon-wrapper {
 			@include mixins.flex-center;
@@ -70,6 +75,12 @@
 				height: 100%;
 				fill: currentColor;
 			}
+		}
+
+		.profile-button {
+			padding: 0;
+			border-radius: variables.$border-radius-full;
+			background: none;
 		}
 
 		.avatar {

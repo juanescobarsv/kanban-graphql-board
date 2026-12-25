@@ -114,6 +114,12 @@
 				color 0.2s ease;
 			border: none;
 
+			&:disabled {
+				opacity: 0.5;
+				cursor: not-allowed;
+				filter: none;
+			}
+
 			&--cancel {
 				background-color: transparent;
 
@@ -126,7 +132,7 @@
 				background-color: variables.$color-primary-4;
 				color: variables.$color-neutral-1;
 
-				&:hover {
+				&:hover:enabled {
 					filter: brightness(1.2);
 				}
 			}

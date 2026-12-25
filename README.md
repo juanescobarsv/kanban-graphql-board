@@ -14,7 +14,7 @@ Plain-text facts for people and for automated readers.
 - **Problem it solves:** browsing, filtering and editing a team's tasks by status in one view, with the data layer kept behind typed GraphQL operations.
 - **Key capabilities:** five status columns; name search and a filter panel (name, due date, owner, status, tags, points); create, edit and delete tasks; drag and drop between and within columns, saved through the API; loading and error states.
 - **Tech stack:** TypeScript 5.8 (strict), React 19.1, Vite 6.4, Apollo Client 3.13, GraphQL 16 with graphql-codegen types, dnd-kit, Radix UI, react-datepicker, Sass, React Router 7, Vitest, Testing Library, Playwright, ESLint, Prettier, npm.
-- **Results (measured 2026-12-24):** 68 unit and component tests; 90.2% line coverage on the files with logic (floor 80%); 12 Playwright e2e tests on production builds (4 against an intercepted API, 8 against the demo build, including real pointer and keyboard drags); reproduce with `npm run test:coverage` and `npm run test:e2e`.
+- **Results (measured 2026-12-24):** 70 unit and component tests; 90.6% line coverage on the files with logic (floor 80%); 19 Playwright e2e tests on production builds (4 against an intercepted API, 15 against the demo build, including real pointer and keyboard drags); reproduce with `npm run test:coverage` and `npm run test:e2e`.
 - **Status and version:** v1.2.0, 2026-12-07. Not an AI project: no model calls, retrieval or evals.
 - **CI:** GitHub Actions runs lint, format, typecheck, coverage, build and e2e on every pull request and on `main`.
 - **Data:** by default (the deployed page) the app uses the in-browser demo API in `src/services/demoApi.ts` with synthetic sample tasks. With `VITE_LIVE_API=true` and `VITE_GRAPHQL_API_URI` set it shows whatever that GraphQL API returns. Tests never call a live API.
@@ -78,8 +78,8 @@ The board query runs once per filter set; name search is applied on the client, 
 ## Quality
 | Metric | Value (from real runs, 2026-12-24) |
 |---|---|
-| Tests / coverage | 68 tests; lines 90.2%, statements 90.4%, functions 88.2%, branches 83.3% on files with logic (`npm run test:coverage`) |
-| End to end | 12 Playwright tests on production builds: 4 with the API intercepted, 8 against the demo build that visitors see (`npm run test:e2e`) |
+| Tests / coverage | 70 tests; lines 90.6%, statements 90.8%, functions 88.4%, branches 84.3% on files with logic (`npm run test:coverage`) |
+| End to end | 19 Playwright tests on production builds: 4 with the API intercepted, 15 against the demo build that visitors see (`npm run test:e2e`) |
 | Lint / types | ESLint `--max-warnings 0`, `tsc -b` strict: both clean |
 | Eval results, latency, cost | not applicable (no AI features, no server) |
 | Lighthouse | not measured |

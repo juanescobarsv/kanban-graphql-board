@@ -62,6 +62,27 @@ describe("Dashboard", () => {
 		expect(screen.getAllByText("Unassigned").length).toBeGreaterThan(0);
 	});
 
+	it("says when a task has no estimate, on the card and in the table", async () => {
+		const mocks = [tasksMock([task(1, { name: "Unsized", pointEstimate: null as never })])];
+		const { unmount } = renderDashboard(mocks);
+		expect(await screen.findByText("No estimate")).toBeInTheDocument();
+		expect(screen.queryByText(/null/)).not.toBeInTheDocument();
+		unmount();
+
+		renderDashboard(mocks, { view: "table" });
+		const row = (await screen.findByRole("button", { name: "Unsized" })).closest("tr")!;
+		expect(within(row).getByRole("cell", { name: "None" })).toBeInTheDocument();
+	});
+
+	it("tells an empty column from one that a filter emptied", async () => {
+		renderDashboard([tasksMock([task(1, { name: "Write docs" })])], {
+			filterInput: { name: "docs" },
+		});
+		expect(await screen.findByText("Write docs")).toBeInTheDocument();
+		expect(screen.getAllByText("No matching tasks.")).toHaveLength(4);
+		expect(screen.queryByText("No tasks in this column yet.")).not.toBeInTheDocument();
+	});
+
 	it("shows the API error message when the query fails", async () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		renderDashboard([

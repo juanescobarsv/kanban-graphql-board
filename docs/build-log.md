@@ -71,3 +71,4 @@ README corrections found against the code:
 - The disabled Create button looks disabled. Apollo no longer warns when a shorter task list replaces the cached one.
 - Unknown URLs still answer HTTP 200, because `vercel.json` rewrites them to the app.
 - Tests: 70 unit, 19 e2e. The seven new e2e tests are in `e2e/demo-visitor.spec.ts`; each failed before its fix.
+- The keyboard drag e2e test was flaky (46 of 220 repeats failed on `main`): it pressed the arrow before dnd-kit had attached its key listener. It now waits for that; 150 of 150 repeats pass.

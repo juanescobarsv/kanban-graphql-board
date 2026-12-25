@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { createTask } from "./createTask";
 
 // Tall and wide enough that dnd-kit does not auto-scroll the board during a drag.
 test.use({ viewport: { width: 1600, height: 1200 } });
@@ -148,6 +149,60 @@ test("keyboard: Enter on a card's menu button opens the menu instead of starting
 	await expect(page.getByRole("button", { name: "Edit" })).toBeVisible();
 });
 
+test("sliding off a menu item does not move the card", async ({ page }) => {
+	await card(page, CI).getByRole("button", { name: "More options for task" }).click();
+	const item = (await page.getByRole("button", { name: "Delete" }).boundingBox())!;
+	const y = item.y + item.height / 2;
+	await page.mouse.move(item.x + 10, y);
+	await page.mouse.down();
+	await page.mouse.move(item.x + 300, y, { steps: 10 });
+	await page.mouse.up();
+	await page.waitForTimeout(300); // the demo API answers after 150 ms
+	expect(await board(page)).toEqual(SEED);
+});
+
+test("the search box, the filter panel and the filter button show the same filters", async ({
+	page,
+}) => {
+	const search = page.getByLabel("Search tasks");
+	const panel = page.getByRole("dialog", { name: "Filter Tasks" });
+	const openFilters = page.getByRole("button", { name: /^Open filters/ });
+	const flaky = {
+		BACKLOG: [],
+		TODO: [],
+		"IN PROGRESS": ["Fix flaky sync test"],
+		DONE: [],
+		CANCELLED: [],
+	};
+	await expect(openFilters).toHaveAccessibleName("Open filters");
+
+	await search.fill("Flaky");
+	await expect.poll(() => board(page)).toEqual(flaky);
+	await expect(openFilters).toHaveAccessibleName("Open filters, 1 active");
+	await openFilters.click();
+	await expect(panel.getByLabel("Task Name")).toHaveValue("Flaky");
+	await panel.getByRole("button", { name: "Clear All" }).click();
+	await page.keyboard.press("Escape");
+	await expect(search).toHaveValue("");
+	await expect.poll(() => board(page)).toEqual(SEED);
+
+	await openFilters.click();
+	await panel.getByLabel("Task Name").fill("flaky");
+	await panel.getByRole("button", { name: "Apply Filters" }).click();
+	await expect.poll(() => board(page)).toEqual(flaky);
+	await expect(search).toHaveValue("flaky");
+	await page.getByRole("button", { name: "Clear search" }).click();
+	await expect.poll(() => board(page)).toEqual(SEED);
+
+	// A choice that was never applied is gone when the panel opens again.
+	await openFilters.click();
+	await panel.getByLabel("Status").selectOption("DONE");
+	await panel.getByRole("button", { name: "Close filters" }).click();
+	await expect(panel).toHaveCount(0);
+	await openFilters.click();
+	await expect(panel.getByLabel("Status")).toHaveValue("");
+});
+
 test("with a filter on, delete and create update the visible list", async ({ page }) => {
 	page.on("dialog", (dialog) => void dialog.accept());
 	await filterByStatus(page, "TODO");
@@ -158,10 +213,7 @@ test("with a filter on, delete and create update the visible list", async ({ pag
 	await expect(page.getByRole("heading", { name: "TODO (01)" })).toBeVisible();
 	await expect(card(page, CI)).toHaveCount(0);
 
-	await page.getByRole("button", { name: "Add task" }).click();
-	const dialog = page.getByRole("dialog");
-	await dialog.getByPlaceholder("Task name").fill("Added under a filter");
-	await dialog.getByRole("button", { name: "Create" }).click();
+	await createTask(page, "Added under a filter");
 	await expect(page.getByRole("heading", { name: "TODO (02)" })).toBeVisible();
 
 	await filterByStatus(page, "");

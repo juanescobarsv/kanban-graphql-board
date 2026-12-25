@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -43,23 +43,13 @@ const FilterPanel = ({
 		currentFilters.pointEstimate ?? null,
 	);
 
-	// Sync internal state with external currentFilters prop
-	useEffect(() => {
-		setName(currentFilters.name ?? "");
-		setDueDate(currentFilters.dueDate ? new Date(currentFilters.dueDate) : null);
-		setAssigneeId(currentFilters.assigneeId ?? null);
-		setStatus(currentFilters.status ?? null);
-		setTags(currentFilters.tags ?? []);
-		setPointEstimate(currentFilters.pointEstimate ?? null);
-	}, [currentFilters]);
-
 	// Fetch users
 	const { data: usersData } = useUsersQuery();
 	const users = usersData?.users ?? [];
 
 	const handleApply = () => {
 		const filters: FilterTaskInput = {};
-		if (name) filters.name = name.toLowerCase();
+		if (name) filters.name = name;
 		if (dueDate) filters.dueDate = dueDate;
 		if (assigneeId) filters.assigneeId = assigneeId;
 		if (status) filters.status = status;

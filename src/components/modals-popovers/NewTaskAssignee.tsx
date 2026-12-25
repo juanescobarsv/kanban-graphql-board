@@ -60,6 +60,11 @@ const AssigneePopover = ({
 					</div>
 
 					<div className='popover-list assignee-list'>
+						{selectedAssigneeId && (
+							<button className='assignee-item' onClick={() => handleSelect(null)}>
+								Unassigned
+							</button>
+						)}
 						{loading && <div className='assignee-message'>Loading users...</div>}
 						{error && (
 							<div className='assignee-message assignee-message--error'>

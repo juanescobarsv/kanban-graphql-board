@@ -89,3 +89,13 @@ README corrections found against the code:
 - `e2e/demo-a11y.spec.ts` runs axe on eleven states in both themes at two widths, and walks the dialogs by keyboard. All nine tests failed before the fixes. One rule is ignored on react-datepicker day cells, whose names come from the library.
 - Cards can be dragged by touch, on the handle (`touch-action: none`). Before, the browser took the gesture for scrolling. The new touch test failed before the change.
 - Tests: 71 unit, 29 e2e. Not tested: screen readers, Safari and Firefox. The six placeholder sidebar links stay Tab stops, because their tooltip says that they do nothing.
+
+## Code review fixes (2026-12-24)
+- The search box and the filter panel changed the same name filter but each kept its own copy, so the box could say "flaky" over an unfiltered board, and the other way round. The filter now lives in one place. The filter button shows when a filter is on, and choices that were never applied are gone when the panel opens again.
+- The task form sent `null` for the estimate and the due date, which `CreateTaskInput` forbids; the untyped mutation variables and a lenient demo API hid it. The variables are typed, the form asks for both, and the demo API refuses a task without them.
+- An assignee can be removed ("Unassigned" in the list).
+- Pressing on a card-menu item and sliding away dragged the card, because React sends events from the menu to the card.
+- Finished and cancelled tasks no longer get the red overdue tag, and "due tomorrow" stays yellow after a 25-hour day.
+- The demo API filter tests compare exact task names. Before, four of the five filters could be broken with every test green; each of those changes now fails a test.
+- Not fixed: a drop under a panel filter can tie with a hidden card (see the README).
+- Tests: 88 unit, 32 e2e. The new behaviour tests failed before the fixes.

@@ -22,6 +22,14 @@ const renderModal = (
 	return { onClose };
 };
 
+const today = () => new Date(new Date().setHours(0, 0, 0, 0));
+const pickEstimateAndDate = async () => {
+	await userEvent.click(screen.getByRole("button", { name: "Estimate" }));
+	await userEvent.click(await screen.findByText("4 Points"));
+	await userEvent.click(screen.getByRole("button", { name: "Due date" }));
+	await userEvent.click(await screen.findByText("Today"));
+};
+
 describe("TaskFormModal", () => {
 	it("disables Create until a name is typed", async () => {
 		renderModal([]);
@@ -36,10 +44,9 @@ describe("TaskFormModal", () => {
 	it("creates a task with TODO status, closes and shows a toast", async () => {
 		const created = task(9, {
 			name: "Brand new",
-			pointEstimate: "ZERO",
+			pointEstimate: "FOUR",
 			tags: [],
 			assignee: null,
-			dueDate: null as never,
 		});
 		let called = false;
 		const { onClose } = renderModal([
@@ -49,10 +56,10 @@ describe("TaskFormModal", () => {
 					variables: {
 						input: {
 							name: "Brand new",
-							pointEstimate: null,
+							pointEstimate: "FOUR",
 							assigneeId: null,
 							tags: [],
-							dueDate: null,
+							dueDate: today(),
 							status: "TODO",
 						},
 					},
@@ -64,6 +71,7 @@ describe("TaskFormModal", () => {
 			},
 		]);
 		await userEvent.type(screen.getByPlaceholderText("Task name"), "  Brand new ");
+		await pickEstimateAndDate();
 		await userEvent.click(screen.getByRole("button", { name: "Create" }));
 		await waitFor(() => expect(onClose).toHaveBeenCalled());
 		expect(called).toBe(true);
@@ -78,10 +86,10 @@ describe("TaskFormModal", () => {
 					variables: {
 						input: {
 							name: "Oops",
-							pointEstimate: null,
+							pointEstimate: "FOUR",
 							assigneeId: null,
 							tags: [],
-							dueDate: null,
+							dueDate: today(),
 							status: "TODO",
 						},
 					},
@@ -89,11 +97,20 @@ describe("TaskFormModal", () => {
 				error: new Error("server said no"),
 			},
 		]);
+		await pickEstimateAndDate();
 		await userEvent.type(screen.getByPlaceholderText("Task name"), "Oops{Enter}");
 		await waitFor(() =>
 			expect(toast.error).toHaveBeenCalledWith("Failed to create task: server said no"),
 		);
 		expect(onClose).not.toHaveBeenCalled();
+	});
+
+	it("sends nothing and says what is missing without an estimate or a due date", async () => {
+		renderModal([]);
+		await userEvent.type(screen.getByPlaceholderText("Task name"), "Too little{Enter}");
+		expect(screen.getByRole("alert")).toHaveTextContent("Choose an estimate and a due date.");
+		await pickEstimateAndDate();
+		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 	});
 
 	it("prefills an existing task and sends an update keeping status and position", async () => {
@@ -116,7 +133,7 @@ describe("TaskFormModal", () => {
 								pointEstimate: "FOUR",
 								assigneeId: "u1",
 								tags: ["IOS"],
-								dueDate: new Date(existing.dueDate).toISOString(),
+								dueDate: new Date(existing.dueDate),
 								status: "DONE",
 								position: 7,
 							},

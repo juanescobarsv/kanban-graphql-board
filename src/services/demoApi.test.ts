@@ -20,13 +20,49 @@ describe("demo API", () => {
 		expect([...statuses].sort()).toEqual(["BACKLOG", "CANCELLED", "DONE", "IN_PROGRESS", "TODO"]);
 	});
 
-	it("filters by name, status, assignee and tag", () => {
+	const inDays = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+	it.each<[string, () => object, string[]]>([
+		["name", () => ({ name: "FLAKY" }), ["Fix flaky sync test"]],
+		["unknown name", () => ({ name: "no such task" }), []],
+		["status", () => ({ status: "DONE" }), ["Write the release notes", "Ship the onboarding flow"]],
+		[
+			"assignee",
+			() => ({ assigneeId: "u1" }),
+			["Set up the CI pipeline", "Write the release notes"],
+		],
+		["one tag", () => ({ tags: ["IOS"] }), ["Fix flaky sync test", "Ship the onboarding flow"]],
+		[
+			"any of two tags",
+			() => ({ tags: ["ANDROID", "RAILS"] }),
+			[
+				"Fix flaky sync test",
+				"Migrate the settings API",
+				"Write the release notes",
+				"Drop support for the old widget",
+			],
+		],
+		[
+			"estimate",
+			() => ({ pointEstimate: "FOUR" }),
+			["Design the login screen", "Add dark mode toggle"],
+		],
+		["due date", () => ({ dueDate: inDays(5) }), ["Set up the CI pipeline"]],
+		["two filters", () => ({ assigneeId: "u1", status: "TODO" }), ["Set up the CI pipeline"]],
+	])("filters by %s", (_name, input, names) => {
+		expect(list(createDemoApi(), input()).map((t) => t.name)).toEqual(names);
+	});
+
+	it("refuses a new task without the fields that the schema requires", () => {
 		const api = createDemoApi();
-		expect(list(api, { name: "FLAKY" }).map((t) => t.name)).toEqual(["Fix flaky sync test"]);
-		expect(list(api, { status: "DONE" }).every((t) => t.status === "DONE")).toBe(true);
-		expect(list(api, { assigneeId: "u1" }).every((t) => t.assignee?.id === "u1")).toBe(true);
-		expect(list(api, { tags: ["IOS"] }).length).toBeGreaterThan(0);
-		expect(list(api, { name: "no such task" })).toEqual([]);
+		const input = { name: "Half a task", status: "TODO", tags: [] };
+		for (const missing of [
+			{ pointEstimate: null, dueDate: "2090-01-01T00:00:00.000Z" },
+			{ pointEstimate: "ONE", dueDate: null },
+		])
+			expect(() => api.resolve("CreateTask", { input: { ...input, ...missing } })).toThrow(
+				/required/,
+			);
+		expect(list(api)).toHaveLength(9);
 	});
 
 	it("creates, updates and deletes tasks", () => {

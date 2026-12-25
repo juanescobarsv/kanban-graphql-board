@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createTask } from "./createTask";
 import { mockApi } from "./mockApi";
 
 test("browse, search, create and delete a task without touching the network", async ({ page }) => {
@@ -22,11 +23,7 @@ test("browse, search, create and delete a task without touching the network", as
 	await expect(page.getByText("Set up CI pipeline")).toBeVisible();
 
 	// Create a task through the modal
-	await page.getByRole("button", { name: "Add task" }).click();
-	const dialog = page.getByRole("dialog");
-	await expect(dialog.getByRole("button", { name: "Create" })).toBeDisabled();
-	await dialog.getByPlaceholder("Task name").fill("Write the e2e test");
-	await dialog.getByRole("button", { name: "Create" }).click();
+	await createTask(page, "Write the e2e test");
 	await expect(page.getByText("Task Write the e2e test created successfully!")).toBeVisible();
 	await expect(todo.getByText("Write the e2e test")).toBeVisible();
 	await expect(page.getByRole("heading", { name: "TODO (02)" })).toBeVisible();

@@ -19,7 +19,9 @@ import type {
 	TaskTag,
 	User,
 	CreateTaskMutation,
+	CreateTaskMutationVariables,
 	UpdateTaskMutation,
+	UpdateTaskMutationVariables,
 	Task,
 } from "../../graphql/generated/graphql";
 
@@ -43,6 +45,12 @@ const TaskFormModal = ({ isOpen, onClose, onCloseAutoFocus, taskToEdit }: TaskMo
 	const [isTagPopoverOpen, setIsTagPopoverOpen] = useState(false);
 	const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
+	const [hasSubmitted, setHasSubmitted] = useState(false);
+	const missing = [
+		selectedEstimate === null && "an estimate",
+		selectedDate === null && "a due date",
+	].filter(Boolean);
+
 	useEffect(() => {
 		if (taskToEdit) {
 			setTaskName(taskToEdit.name || "");
@@ -56,32 +64,36 @@ const TaskFormModal = ({ isOpen, onClose, onCloseAutoFocus, taskToEdit }: TaskMo
 	}, [taskToEdit]); // Dependency array: re-run when taskToEdit changes
 
 	// Apollo Mutations
-	const [createTask, { loading: creatingTask, error: createTaskError }] =
-		useMutation<CreateTaskMutation>(CREATE_TASK_MUTATION, {
-			refetchQueries: ["Tasks"],
-			onCompleted: (_data) => {
-				handleClear();
-				onClose();
-				toast.success(`Task ${_data.createTask.name} created successfully!`);
-			},
-			onError: (error) => {
-				toast.error(`Failed to create task: ${error.message}`);
-			},
-		});
+	const [createTask, { loading: creatingTask, error: createTaskError }] = useMutation<
+		CreateTaskMutation,
+		CreateTaskMutationVariables
+	>(CREATE_TASK_MUTATION, {
+		refetchQueries: ["Tasks"],
+		onCompleted: (_data) => {
+			handleClear();
+			onClose();
+			toast.success(`Task ${_data.createTask.name} created successfully!`);
+		},
+		onError: (error) => {
+			toast.error(`Failed to create task: ${error.message}`);
+		},
+	});
 
-	const [updateTask, { loading: updatingTask, error: updateTaskError }] =
-		useMutation<UpdateTaskMutation>(UPDATE_TASK_MUTATION, {
-			refetchQueries: ["Tasks"],
-			onCompleted: (data) => {
-				handleClear();
-				onClose();
-				toast.success(`Task ${data.updateTask.name} updated successfully!`);
-			},
-			onError: (error) => {
-				console.error("Failed to update task:", error);
-				toast.error(`Failed to update task: ${error.message}`);
-			},
-		});
+	const [updateTask, { loading: updatingTask, error: updateTaskError }] = useMutation<
+		UpdateTaskMutation,
+		UpdateTaskMutationVariables
+	>(UPDATE_TASK_MUTATION, {
+		refetchQueries: ["Tasks"],
+		onCompleted: (data) => {
+			handleClear();
+			onClose();
+			toast.success(`Task ${data.updateTask.name} updated successfully!`);
+		},
+		onError: (error) => {
+			console.error("Failed to update task:", error);
+			toast.error(`Failed to update task: ${error.message}`);
+		},
+	});
 
 	const handleRemoveTagFromLabels = (tagToRemove: TaskTag) => {
 		const updatedTags = selectedTags.filter((tag) => tag !== tagToRemove);
@@ -98,15 +110,16 @@ const TaskFormModal = ({ isOpen, onClose, onCloseAutoFocus, taskToEdit }: TaskMo
 			return;
 		}
 
-		const pointEstimateEnum =
-			selectedEstimate !== null ? getPointEstimateEnum(selectedEstimate) : null;
+		// The API requires both; the message next to the buttons says which one is missing.
+		setHasSubmitted(true);
+		if (selectedEstimate === null || selectedDate === null) return;
 
 		const inputVariables = {
 			name: taskName.trim(),
-			pointEstimate: pointEstimateEnum,
+			pointEstimate: getPointEstimateEnum(selectedEstimate),
 			assigneeId: selectedAssignee?.id ?? null,
 			tags: selectedTags,
-			dueDate: selectedDate ? selectedDate.toISOString() : null,
+			dueDate: selectedDate,
 		};
 
 		try {
@@ -148,6 +161,7 @@ const TaskFormModal = ({ isOpen, onClose, onCloseAutoFocus, taskToEdit }: TaskMo
 		setSelectedAssignee(null);
 		setSelectedTags([]);
 		setSelectedDate(null);
+		setHasSubmitted(false);
 	};
 
 	const modalTitle = taskToEdit ? "Edit Task" : "Create New Task";
@@ -262,6 +276,11 @@ const TaskFormModal = ({ isOpen, onClose, onCloseAutoFocus, taskToEdit }: TaskMo
 						{isLoading && (
 							<span className='loading-message' role='status'>
 								{submitButtonText} task...
+							</span>
+						)}
+						{hasSubmitted && missing.length > 0 && (
+							<span className='error-message' role='alert'>
+								Choose {missing.join(" and ")}.
 							</span>
 						)}
 						{currentError && (

@@ -98,6 +98,10 @@ try {
 	await snap(700);
 	await dialog.getByPlaceholder("Task name").pressSequentially("Try the demo board", { delay: 10 });
 	await snap(1400, "docs/screenshots/new-task.png");
+	await dialog.getByRole("button", { name: "Estimate" }).click();
+	await page.getByRole("button", { name: "2 Points" }).click();
+	await dialog.getByRole("button", { name: "Due date" }).click();
+	await page.getByText("Today", { exact: true }).click();
 	await dialog.getByRole("button", { name: "Create" }).click();
 	await page.locator(".card__title", { hasText: "Try the demo board" }).waitFor();
 	await page.waitForTimeout(500);

@@ -117,6 +117,8 @@ export function createDemoApi() {
 							.map(expand),
 					};
 				case "CreateTask": {
+					for (const field of ["name", "status", "pointEstimate", "dueDate", "tags"])
+						if (input[field] == null) throw new Error(`CreateTaskInput.${field} is required`);
 					const data = input as unknown as CreateTaskInput;
 					const created: StoredTask = {
 						__typename: "Task",
@@ -125,7 +127,7 @@ export function createDemoApi() {
 						status: data.status,
 						pointEstimate: data.pointEstimate,
 						dueDate: data.dueDate,
-						tags: data.tags ?? [],
+						tags: data.tags,
 						position: Math.max(0, ...tasks.map((t) => t.position)) + 1,
 						createdAt: new Date().toISOString() as unknown as Date,
 						assigneeId: data.assigneeId ?? null,

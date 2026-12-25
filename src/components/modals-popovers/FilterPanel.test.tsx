@@ -27,7 +27,7 @@ const setup = (currentFilters = {}) => {
 };
 
 describe("FilterPanel", () => {
-	it("applies the chosen filters (name lower-cased) and closes", async () => {
+	it("applies the chosen filters and closes", async () => {
 		const { onApplyFilters, onClose } = setup();
 		await userEvent.type(screen.getByLabelText("Task Name:"), "Docs");
 		await userEvent.selectOptions(screen.getByLabelText("Status:"), "IN_PROGRESS");
@@ -39,7 +39,7 @@ describe("FilterPanel", () => {
 		await userEvent.selectOptions(screen.getByLabelText("Owner:"), "u2");
 		await userEvent.click(screen.getByRole("button", { name: "Apply Filters" }));
 		expect(onApplyFilters).toHaveBeenCalledWith({
-			name: "docs",
+			name: "Docs",
 			status: "IN_PROGRESS",
 			pointEstimate: "FOUR",
 			tags: ["NODE_JS"],

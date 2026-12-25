@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import MenuIcon from "./SidebarMenuIcon";
 import Avatar from "../ui-elements/Avatar";
 import UserProfilePopover from "./UserProfile";
@@ -6,37 +6,15 @@ import ThemeToggle from "./ThemeToggle";
 import { onActivateKey } from "../../utils/a11y";
 
 interface TopBarProps {
+	/** The name filter, which the filter panel can change too. */
+	searchTerm: string;
 	onSearchChange: (searchTerm: string) => void;
 }
 
-const TopBar = ({ onSearchChange }: TopBarProps) => {
+const TopBar = ({ searchTerm, onSearchChange }: TopBarProps) => {
 	const [isUserProfilePopoverOpen, setIsUserProfilePopoverOpen] = useState(false);
 
-	const [searchTerm, setSearchTerm] = useState("");
-	const [isSearchActive, setIsSearchActive] = useState(false);
-
-	const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-		const newSearchTerm = event.target.value;
-		setSearchTerm(newSearchTerm);
-		setIsSearchActive(newSearchTerm.length > 0);
-		onSearchChange(newSearchTerm);
-	};
-
-	const handleSearchFocus = () => {
-		setIsSearchActive(true);
-	};
-
-	const handleSearchBlur = () => {
-		if (searchTerm.length === 0) {
-			setIsSearchActive(false);
-		}
-	};
-
-	const handleClearSearch = () => {
-		setSearchTerm("");
-		setIsSearchActive(false);
-		onSearchChange("");
-	};
+	const handleClearSearch = () => onSearchChange("");
 
 	const handleUserProfilePopoverOpenChange = (open: boolean) => {
 		setIsUserProfilePopoverOpen(open);
@@ -53,13 +31,11 @@ const TopBar = ({ onSearchChange }: TopBarProps) => {
 					aria-label='Search tasks'
 					placeholder='Search'
 					value={searchTerm}
-					onChange={handleSearchChange}
-					onFocus={handleSearchFocus}
-					onBlur={handleSearchBlur}
+					onChange={(event) => onSearchChange(event.target.value)}
 				/>
 
 				<div className='top-navigation-bar__right-section'>
-					{isSearchActive && searchTerm.length > 0 && (
+					{searchTerm.length > 0 && (
 						<div
 							className='clear-search-icon-wrapper'
 							onClick={handleClearSearch}

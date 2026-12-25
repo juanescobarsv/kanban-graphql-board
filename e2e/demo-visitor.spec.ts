@@ -76,20 +76,43 @@ test("the page does not slide sideways on a phone", async ({ page }) => {
 	expect(logo.x + logo.width).toBeLessThanOrEqual(PHONE.width);
 });
 
-test("a task created without an estimate says so, and Create looks disabled until it has a name", async ({
+test("the task form asks for what the API requires, and Create looks disabled until it has a name", async ({
 	page,
 }) => {
 	await page.goto("/");
 	await page.getByRole("button", { name: "Add task" }).click();
-	const dialog = page.getByRole("dialog");
+	const dialog = page.getByRole("dialog", { name: "Create New Task" });
 	const create = dialog.getByRole("button", { name: "Create" });
 	const opacity = () => create.evaluate((el) => Number(getComputedStyle(el).opacity));
 	expect(await opacity()).toBeLessThan(0.7);
-	await dialog.getByPlaceholder("Task name").fill("No estimate here");
+	await dialog.getByPlaceholder("Task name").fill("Needs more");
 	expect(await opacity()).toBe(1);
 	await create.click();
-	const card = page.locator(".card", { hasText: "No estimate here" });
-	await expect(card.locator(".card__points")).toHaveText("No estimate");
+	await expect(dialog.getByRole("alert")).toHaveText("Choose an estimate and a due date.");
+	await dialog.getByRole("button", { name: "Estimate" }).click();
+	await page.getByRole("button", { name: "2 Points" }).click();
+	await expect(dialog.getByRole("alert")).toHaveText("Choose a due date.");
+	await dialog.getByRole("button", { name: "Due date" }).click();
+	await page.getByText("Today", { exact: true }).click();
+	await expect(dialog.getByRole("alert")).toHaveCount(0);
+	await create.click();
+	const card = page.locator(".card", { hasText: "Needs more" });
+	await expect(card.locator(".card__points")).toHaveText("2 Points");
+	await expect(card).toContainText("TODAY");
+});
+
+test("an assignee can be removed again", async ({ page }) => {
+	await page.goto("/");
+	const card = page.locator(".card", { hasText: "Fix flaky sync test" });
+	await expect(card).toContainText("Dev Patel");
+	await card.getByRole("button", { name: "More options for task" }).click();
+	await page.getByRole("button", { name: "Edit" }).click();
+	const dialog = page.getByRole("dialog", { name: "Edit Task" });
+	await dialog.getByRole("button", { name: "Dev Patel" }).click();
+	await page.getByRole("button", { name: "Unassigned" }).click();
+	await dialog.getByRole("button", { name: "Update" }).click();
+	await expect(dialog).toHaveCount(0);
+	await expect(card).toContainText("Unassigned");
 });
 
 test("deleting a task under a filter and clearing the filter logs nothing", async ({ page }) => {

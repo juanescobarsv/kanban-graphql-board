@@ -76,6 +76,6 @@ README corrections found against the code:
 ## Dependency update (2026-12-24)
 
 - In-range updates and TypeScript 5.9. `npm audit`: 27 advisories to 0, all in development tooling. `overrides` lift lodash, `@graphql-tools/utils` and the minimatch of graphql-config under graphql-codegen 5; codegen output was identical before and after on the same schema.
-- Radix dialog, popover and visually-hidden move together. With only the dialog updated, npm installed two copies of the Radix dismissable layer and the popovers inside the task form could not be clicked.
+- Radix dialog, popover and visually-hidden move together. With only the dialog updated, npm installed two copies of the Radix dismissable layer and the popovers inside the task form could not be clicked in the unit tests.
 - Apollo Client 3.14 deprecates `connectToDevTools`; the client uses `devtools.enabled`.
 - Left for a separate change: Apollo Client 4, graphql 17, graphql-codegen 8, Vite 8, ESLint 10, Sass 2, react-datepicker 9.

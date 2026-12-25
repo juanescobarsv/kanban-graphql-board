@@ -90,7 +90,7 @@ CI is defined in `.github/workflows/ci.yml` (lint, format, typecheck, coverage, 
 Polished on 2026-12-02 in an unattended run: an orchestrator agent wrote the changes, a separate `code-reviewer` agent reviewed each PR and posted a verdict, and each PR merged only after local lint, typecheck, tests, build and e2e passed. Reviews caught a test that could not fail and a fix with no test; both were fixed before merge. Details in [docs/build-log.md](docs/build-log.md).
 
 ## Run locally
-Requires Node 22.22.2 or newer (the test tools need it). No API is needed: the board runs on built-in sample data. To use your own GraphQL API (any server that implements the schema in `src/graphql/generated/graphql.ts`), copy `.env.example` to `.env`, set `VITE_LIVE_API=true` and `VITE_GRAPHQL_API_URI`.
+Requires Node 22, 22.22.2 or newer (the test tools need it). No API is needed: the board runs on built-in sample data. To use your own GraphQL API (any server that implements the schema in `src/graphql/generated/graphql.ts`), copy `.env.example` to `.env`, set `VITE_LIVE_API=true` and `VITE_GRAPHQL_API_URI`.
 ```bash
 git clone https://github.com/juanescobarsv/kanban-graphql-board.git
 cd kanban-graphql-board
@@ -104,7 +104,7 @@ docker compose up --build   # http://localhost:8080
 Without an API, the tests still run: `npm test`, `npm run test:coverage`, `npx playwright install chromium && npm run test:e2e`. Other scripts: `npm run demo:gif`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run codegen` (needs the live schema).
 
 ## Trade-offs and what I would do next
-- Drag and drop is tested with a mouse and a keyboard, not on a touch screen, and the edit form has no status field. A touch sensor or a status field is the next step.
+- Drag and drop works with a mouse and a keyboard but not by touch, and the edit form has no status field, so a phone cannot move a card to another column. A touch sensor or a status field is the next step.
 - The sidebar pages are placeholders (labelled as such in the UI). The original design also had attachment, subtask and comment counts on cards; they are left out because the API has no such fields.
 - Avatars are images from robohash.org (fallback placehold.co), so the browser sends the shown names to that site. The board works without them.
 - `DateTime` is typed as `Date` by codegen but sent as an ISO string, and the form can send a null date or estimate where the schema says required. Fixing it needs the live schema.

@@ -174,6 +174,8 @@ test("on a phone one whole column fits, the next one shows and the page does not
 	const login = (await card(page, LOGIN).boundingBox())!;
 	expect(login.x + login.width).toBeLessThanOrEqual(backlog.x + backlog.width);
 	expect((await column(page, "TODO").boundingBox())!.x).toBeLessThan(390);
+	const menuIcon = card(page, LOGIN).locator(".more-icon-button svg");
+	expect((await menuIcon.boundingBox())?.width).toBeGreaterThanOrEqual(20);
 
 	await expect(page.getByRole("button", { name: "DASHBOARD" })).toBeVisible();
 	await expect(page.getByRole("button", { name: /CALENDAR/ })).toBeHidden();

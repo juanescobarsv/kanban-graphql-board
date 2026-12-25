@@ -16,6 +16,7 @@ import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 interface FilterPanelProps {
 	isOpen: boolean;
 	onClose: () => void;
+	onCloseAutoFocus?: (event: Event) => void;
 	onApplyFilters: (filters: FilterTaskInput) => void;
 	currentFilters: FilterTaskInput;
 }
@@ -24,7 +25,13 @@ const ALL_STATUS_OPTIONS: Status[] = ["BACKLOG", "TODO", "IN_PROGRESS", "DONE", 
 const ALL_TAG_OPTIONS: TaskTag[] = ["IOS", "ANDROID", "REACT", "NODE_JS", "RAILS"];
 const ALL_POINT_ESTIMATE_OPTIONS: PointEstimate[] = ["ZERO", "ONE", "TWO", "FOUR", "EIGHT"];
 
-const FilterPanel = ({ isOpen, onClose, onApplyFilters, currentFilters }: FilterPanelProps) => {
+const FilterPanel = ({
+	isOpen,
+	onClose,
+	onCloseAutoFocus,
+	onApplyFilters,
+	currentFilters,
+}: FilterPanelProps) => {
 	const [name, setName] = useState<string>(currentFilters.name ?? "");
 	const [dueDate, setDueDate] = useState<Date | null>(
 		currentFilters.dueDate ? new Date(currentFilters.dueDate) : null,
@@ -81,7 +88,7 @@ const FilterPanel = ({ isOpen, onClose, onApplyFilters, currentFilters }: Filter
 		<Dialog.Root open={isOpen} onOpenChange={onClose}>
 			<Dialog.Portal>
 				<Dialog.Overlay className='filter-modal-overlay' />
-				<Dialog.Content className='filter-modal-content'>
+				<Dialog.Content className='filter-modal-content' onCloseAutoFocus={onCloseAutoFocus}>
 					<VisuallyHidden.Root>
 						<Dialog.Title>Filter Tasks</Dialog.Title>
 						<Dialog.Description>Apply filters to refine the task list.</Dialog.Description>
@@ -112,7 +119,12 @@ const FilterPanel = ({ isOpen, onClose, onApplyFilters, currentFilters }: Filter
 								</button>
 							</Popover.Trigger>
 							<Popover.Portal>
-								<Popover.Content className='date-popover-content' sideOffset={5} align='start'>
+								<Popover.Content
+									aria-label='Due date'
+									className='date-popover-content'
+									sideOffset={5}
+									align='start'
+								>
 									<DatePicker
 										selected={dueDate}
 										onChange={(date: Date | null) => setDueDate(date)}

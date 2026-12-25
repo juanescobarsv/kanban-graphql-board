@@ -24,6 +24,7 @@
 		width: 100%;
 
 		.card__title {
+			flex-grow: 1;
 			font-size: 18px;
 			font-weight: variables.$font-weight-bold;
 			color: variables.$color-neutral-1;
@@ -115,7 +116,7 @@
 
 		&:hover {
 			background-color: variables.$color-neutral-4;
-			color: variables.$color-primary-4;
+			color: variables.$color-accent-text;
 		}
 
 		svg {
@@ -136,8 +137,10 @@
 	fill: variables.$color-neutral-3;
 }
 
-.more-icon-button {
+.more-icon-button,
+.drag-handle {
 	@include mixins.flex-center;
+	flex-shrink: 0;
 	width: 24px; // Set explicit size for the button
 	height: 24px;
 	background-color: transparent;
@@ -155,4 +158,9 @@
 		height: 100%;
 		fill: variables.$color-neutral-2;
 	}
+}
+
+.drag-handle {
+	margin: 0 0 variables.$space-sm (-(variables.$space-xs)); // level with the title
+	cursor: grab;
 }

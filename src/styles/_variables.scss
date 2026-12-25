@@ -24,6 +24,13 @@ $color-neutral-4-1: var(--color-neutral-4-1);
 $color-neutral-5: var(--color-neutral-5);
 // Text on an accent-colored background stays white in both themes.
 $color-on-accent: #ffffff;
+// Contrast variants of the accents: at least 4.5:1 as text on every neutral, and under white text.
+$color-accent-fill: #c4402f;
+$color-accent-text: var(--color-accent-text);
+$dark-accent-text: #e8938a;
+$light-accent-text: #a8321f;
+// The due-date tags are light green, yellow or red in both themes.
+$color-on-tag: #1d2024;
 
 $color-primary-1: #f4ccc8;
 $color-primary-2: #eba59e;

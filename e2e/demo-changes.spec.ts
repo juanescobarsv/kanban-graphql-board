@@ -107,7 +107,9 @@ test("keyboard: Space, arrows, Space moves and reorders cards, and both are save
 	page,
 }) => {
 	const press = async (title: string, arrow: string) => {
-		await card(page, title).focus();
+		await card(page, title)
+			.getByRole("button", { name: `Move ${title}` })
+			.focus();
 		await page.keyboard.press("Space");
 		// dnd-kit announces the target under the card, first itself and then where the arrow led.
 		const announcement = page.getByText(/^Draggable item \w+ was moved over droppable area/);

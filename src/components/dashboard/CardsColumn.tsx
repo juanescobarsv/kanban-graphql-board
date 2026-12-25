@@ -44,29 +44,29 @@ const CardsColumn = ({
 			}}
 		>
 			{" "}
-			<h2 className='cards-column__title'>
+			<h2 className='cards-column__title' tabIndex={-1}>
 				{title} ({cardCount === 0 ? "0" : cardCount.toString().padStart(2, "0")})
 			</h2>
-			<div className='cards-column__list'>
-				<SortableContext
-					id={columnId}
-					items={cards.map((card) => card.id)}
-					strategy={verticalListSortingStrategy}
-				>
-					{cards.length > 0 ? (
-						cards.map((card) => (
+			<SortableContext
+				id={columnId}
+				items={cards.map((card) => card.id)}
+				strategy={verticalListSortingStrategy}
+			>
+				{cards.length > 0 ? (
+					<ul className='cards-column__list'>
+						{cards.map((card) => (
 							// Pass the onEditTask callback to each Card
 							<Cards key={card.id} {...card} onEditTask={onEditTask} />
-						))
-					) : (
-						<div className='cards-column__empty-state'>
-							<EmptyCard isFiltering={isFiltering} />
-							{/* Display droppable message if column is empty and being dragged over */}
-							{isOver && <p>Drop here</p>}
-						</div>
-					)}
-				</SortableContext>
-			</div>
+						))}
+					</ul>
+				) : (
+					<div className='cards-column__empty-state'>
+						<EmptyCard isFiltering={isFiltering} />
+						{/* Display droppable message if column is empty and being dragged over */}
+						{isOver && <p>Drop here</p>}
+					</div>
+				)}
+			</SortableContext>
 		</div>
 	);
 };

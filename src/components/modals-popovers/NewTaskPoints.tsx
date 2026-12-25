@@ -29,6 +29,7 @@ const PointsPopover = ({
 			<Popover.Trigger asChild>{children}</Popover.Trigger>{" "}
 			<Popover.Portal>
 				<Popover.Content
+					aria-label='Estimate'
 					className='task-option-popover estimate-variant'
 					sideOffset={5}
 					align='start'

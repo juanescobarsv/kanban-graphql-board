@@ -51,22 +51,22 @@ export const getTagColors = (tag: TaskTag): { backgroundColor: string; textColor
 		case "ANDROID":
 			return {
 				backgroundColor: "var(--color-secondary-4-1)",
-				textColor: "var(--color-secondary-4)",
+				textColor: "var(--color-tag-android)",
 			};
 		case "REACT":
 			return {
 				backgroundColor: "var(--color-blue-light)",
-				textColor: "var(--color-blue-bright)",
+				textColor: "var(--color-tag-react)",
 			};
 		case "NODE_JS":
 			return {
 				backgroundColor: "var(--color-tertiary-4-1)",
-				textColor: "var(--color-tertiary-4)",
+				textColor: "var(--color-tag-node)",
 			};
 		case "RAILS":
 			return {
 				backgroundColor: "var(--color-primary-4-1)",
-				textColor: "var(--color-primary-4)",
+				textColor: "var(--color-tag-rails)",
 			};
 		default:
 			return {

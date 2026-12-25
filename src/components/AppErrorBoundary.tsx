@@ -28,7 +28,7 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
 	render() {
 		if (this.state.hasError) {
 			return (
-				<div className='status-page'>
+				<main className='status-page'>
 					<h1 className='status-page__title'>Oops!</h1>
 					<p className='status-page__text'>Something went wrong.</p>
 					<p className='status-page__text'>
@@ -40,7 +40,7 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
 					>
 						Try again
 					</button>
-				</div>
+				</main>
 			);
 		}
 

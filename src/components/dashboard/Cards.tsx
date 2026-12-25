@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import type { KeyboardEventHandler, ReactNode } from "react";
 import MenuIcon from "../sidebar-topbar/SidebarMenuIcon";
 import Tags from "../ui-elements/Tag";
 import Avatar from "../ui-elements/Avatar";
@@ -20,6 +20,12 @@ export interface CardProps {
 	onEditTask: (task: Task) => void;
 }
 
+const DragHandleIcon = () => (
+	<span className='drag-handle'>
+		<MenuIcon iconName='drag' />
+	</span>
+);
+
 /** What a card shows, shared by the sortable card and the copy that follows the pointer in a drag. */
 export const CardContent = ({
 	id,
@@ -31,7 +37,8 @@ export const CardContent = ({
 	avatarText,
 	taskData,
 	onEditTask,
-}: CardProps) => {
+	dragHandle,
+}: CardProps & { dragHandle?: ReactNode }) => {
 	const getDateTagColors = (
 		dueDate: Date | null | undefined,
 	): { backgroundColor: string; textColor?: string } => {
@@ -58,7 +65,7 @@ export const CardContent = ({
 			// Past due = red
 			return {
 				backgroundColor: "var(--color-primary-3)",
-				textColor: "var(--color-neutral-1)",
+				textColor: "var(--color-on-tag)",
 				// backgroundColor: "var(--color-primary-4-1)",
 				// textColor: "var(--color-primary-4)",
 			};
@@ -66,7 +73,7 @@ export const CardContent = ({
 			// Due today or tomorrow = yellow
 			return {
 				backgroundColor: "var(--color-tertiary-3)",
-				textColor: "var(--color-neutral-1)",
+				textColor: "var(--color-on-tag)",
 				// backgroundColor: "var(--color-tertiary-4-1)",
 				// textColor: "var(--color-tertiary-4)",
 			};
@@ -74,7 +81,7 @@ export const CardContent = ({
 			return {
 				// +2 days left = green
 				backgroundColor: "var(--color-secondary-3)",
-				textColor: "var(--color-neutral-1)",
+				textColor: "var(--color-on-tag)",
 				// backgroundColor: "var(--color-secondary-4-1)",
 				// textColor: "var(--color-secondary-4)",
 			};
@@ -87,9 +94,10 @@ export const CardContent = ({
 		<>
 			{/* Section 1: Title */}
 			<div className='card__section-1'>
+				{dragHandle ?? <DragHandleIcon />}
 				<h3 className='card__title'>{title}</h3>
 				<CardsMore taskId={id} taskData={taskData} onEditClick={onEditTask}>
-					<button className='more-icon-button' aria-label='More options for task'>
+					<button className='more-icon-button' aria-label={`More options for task ${title}`}>
 						<MenuIcon iconName='more_X' />
 					</button>
 				</CardsMore>
@@ -137,14 +145,9 @@ const Cards = (props: CardProps) => {
 		isDragging,
 	} = useSortable({ id: props.id });
 
-	// Naming the card as the activator keeps Enter and Space on its menu button from starting a drag.
-	const setCardRef = useCallback(
-		(node: HTMLElement | null) => {
-			setNodeRef(node);
-			setActivatorNodeRef(node);
-		},
-		[setNodeRef, setActivatorNodeRef],
-	);
+	// The pointer can drag the whole card. The keyboard uses the handle, a button of its own, because
+	// a card that is itself a button must not contain the menu button.
+	const { onKeyDown, ...pointerListeners } = listeners ?? {};
 
 	const style = {
 		transform: CSS.Transform.toString(transform),
@@ -158,15 +161,23 @@ const Cards = (props: CardProps) => {
 	}
 
 	return (
-		<div
-			ref={setCardRef}
-			style={style}
-			{...attributes}
-			{...listeners}
-			className={cardClasses.join(" ")}
-		>
-			<CardContent {...props} />
-		</div>
+		<li ref={setNodeRef} style={style} {...pointerListeners} className={cardClasses.join(" ")}>
+			<CardContent
+				{...props}
+				dragHandle={
+					<button
+						type='button'
+						ref={setActivatorNodeRef}
+						{...attributes}
+						onKeyDown={onKeyDown as KeyboardEventHandler}
+						className='drag-handle'
+						aria-label={`Move ${props.title}`}
+					>
+						<MenuIcon iconName='drag' />
+					</button>
+				}
+			/>
+		</li>
 	);
 };
 

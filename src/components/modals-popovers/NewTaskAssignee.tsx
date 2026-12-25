@@ -44,6 +44,7 @@ const AssigneePopover = ({
 			<Popover.Trigger asChild>{children}</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Content
+					aria-label='Assignee'
 					className='task-option-popover assignee-variant'
 					sideOffset={5}
 					align='start'

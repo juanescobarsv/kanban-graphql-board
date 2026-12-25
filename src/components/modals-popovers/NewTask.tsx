@@ -26,10 +26,11 @@ import type {
 interface TaskModalProps {
 	isOpen: boolean;
 	onClose: () => void;
+	onCloseAutoFocus?: (event: Event) => void;
 	taskToEdit: Task | null;
 }
 
-const TaskFormModal = ({ isOpen, onClose, taskToEdit }: TaskModalProps) => {
+const TaskFormModal = ({ isOpen, onClose, onCloseAutoFocus, taskToEdit }: TaskModalProps) => {
 	const [taskName, setTaskName] = useState("");
 	const [selectedEstimate, setSelectedEstimate] = useState<number | null>(null);
 	const [selectedAssignee, setSelectedAssignee] = useState<User | null>(null);
@@ -156,7 +157,7 @@ const TaskFormModal = ({ isOpen, onClose, taskToEdit }: TaskModalProps) => {
 		<Dialog.Root open={isOpen} onOpenChange={onClose}>
 			<Dialog.Portal>
 				<Dialog.Overlay className='task-modal-overlay' />
-				<Dialog.Content className='task-modal-content'>
+				<Dialog.Content className='task-modal-content' onCloseAutoFocus={onCloseAutoFocus}>
 					<VisuallyHidden.Root>
 						<Dialog.Title>{modalTitle}</Dialog.Title>
 						<Dialog.Description>

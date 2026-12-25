@@ -30,6 +30,7 @@ const DatePopover = ({ children, isOpen, onOpenChange, onSelectDate, selectedDat
 			<Popover.Trigger asChild>{children}</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Content
+					aria-label='Due date'
 					className='task-option-popover date-picker-variant'
 					sideOffset={5}
 					align='center'

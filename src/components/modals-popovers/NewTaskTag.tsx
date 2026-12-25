@@ -42,7 +42,12 @@ const TagPopover = ({ children, isOpen, onOpenChange, onSelectTags, selectedTags
 		<Popover.Root open={isOpen} onOpenChange={onOpenChange}>
 			<Popover.Trigger asChild>{children}</Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Content className='task-option-popover tag-variant' sideOffset={5} align='start'>
+				<Popover.Content
+					aria-label='Labels'
+					className='task-option-popover tag-variant'
+					sideOffset={5}
+					align='start'
+				>
 					<div className='popover-header'>
 						<input
 							type='text'
